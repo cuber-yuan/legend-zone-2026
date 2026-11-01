@@ -844,5 +844,7 @@
   "Inherited matches do not affect ratings.": "Inherited matches do not affect ratings.",
   "This position has already finished.": "This position has already finished.",
   "Source match not found or belongs to another game.": "Source match not found or belongs to another game.",
-  "Replay position is unavailable.": "Replay position is unavailable."
+  "Replay position is unavailable.": "Replay position is unavailable.",
+  "Continue here": "Continue here",
+  "Choose new players and continue from the current turn.": "Choose new players and continue from the current turn."
 }

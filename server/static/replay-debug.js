@@ -16,6 +16,8 @@
                 const enabled = !this.enabled;
                 this.el("[data-debug-toggle]").setAttribute('aria-expanded', String(enabled));
                 this.el("[data-debug-panel]").hidden = !enabled;
+                const inherit = this.el("[data-debug-continue]");
+                if (inherit) inherit.hidden = !enabled;
                 if (enabled) this.refresh();
                 else {
                     this.generation++;

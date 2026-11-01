@@ -33,3 +33,6 @@
 @media (prefers-reduced-motion: reduce) { .rd-toggle svg { transition: none; } }
 @media (max-width: 600px) { .rd-fields { grid-template-columns: minmax(0,1fr); } .rd-tabs { gap: 1rem; } }
 @media (pointer: coarse) { .rd-toggle, .rd-tabs button, .rd-failed { min-height: 44px; } }
+
+.rd-continue { width: auto; height: 2rem; padding: 0 .65rem; margin-left: auto; white-space: nowrap; font-size: .75rem; }
+.rd-continue[hidden] { display: none; }

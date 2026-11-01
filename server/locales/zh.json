@@ -844,5 +844,7 @@
   "Inherited matches do not affect ratings.": "继承对局不计评分。",
   "This position has already finished.": "当前局面已结束，无法继续。",
   "Source match not found or belongs to another game.": "原对局不存在或属于其他游戏。",
-  "Replay position is unavailable.": "该回放位置不可用。"
+  "Replay position is unavailable.": "该回放位置不可用。",
+  "Continue here": "从此继续",
+  "Choose new players and continue from the current turn.": "重新选择双方，从当前回合继续。"
 }
