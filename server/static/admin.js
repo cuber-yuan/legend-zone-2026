@@ -24,6 +24,7 @@
     submit.disabled = busy || !checked || checked.id !== botId.value.trim()
       || (checked.opponent?.id || '') !== opponentId.value.trim() || (!checked.opponent && !checked.opponents);
     botId.disabled = opponentId.disabled = count.disabled = busy;
+    info.querySelectorAll('select').forEach(item => { item.disabled = busy; });
   }
   function invalidate() {
     checked = null; requestId = null; generation++;
@@ -45,11 +46,26 @@
       if (token !== generation) return;
       if (other && bot.game !== other.game) throw new Error(I18n.t('Both Bots must belong to the same game.'));
       checked = {...bot, opponent: other};
-      info.textContent = other
-        ? I18n.t('{0} — {1} · latest v{2}.', bot.name, I18n.t(bot.game), bot.version)
-        : I18n.t("{0} — {1} · latest v{2} · {3} available opponent(s).", bot.name, I18n.t(bot.game), bot.version, bot.opponents);
-      if (other) info.textContent += ' ' + I18n.t('Against {0} · latest v{1}.', other.name, other.version);
-      else if (!bot.opponents) info.textContent += I18n.t(" Add another Bot in this game before queueing matches.");
+      info.replaceChildren();
+      function selection(item, key) {
+        const line = document.createElement('div'); line.className = 'queue-bot-selection';
+        const name = document.createElement('span'); name.textContent = item.name;
+        const select = document.createElement('select'); select.setAttribute('aria-label', I18n.t('Version') + ' · ' + item.name);
+        select.append(new Option(I18n.t('Latest') + ' · v' + item.version, ''));
+        for (const v of item.versions) select.append(new Option('v' + v.version_number, v.version_number));
+        select.addEventListener('change', () => { checked[key] = select.value ? Number(select.value) : null; requestId = null; warning(); });
+        line.append(name, select); info.append(line);
+        checked[key] = null;
+      }
+      selection(bot, 'selectedVersion');
+      if (other) selection(other, 'selectedOpponentVersion');
+      const game = document.createElement('div'); game.textContent = I18n.t(bot.game); info.append(game);
+      const note = document.createElement('div'); info.append(note);
+      function warning() {
+        note.textContent = (checked.selectedVersion && checked.selectedVersion < bot.version) || (other && checked.selectedOpponentVersion && checked.selectedOpponentVersion < other.version)
+          ? I18n.t('Matches with older versions are unrated.') : '';
+      }
+      if (!other && !bot.opponents) note.textContent = I18n.t(" Add another Bot in this game before queueing matches.");
     } catch (error) { info.textContent = I18n.t(error.message); }
     finally { busy = false; controls(); }
   });
@@ -67,9 +83,9 @@
       }
       for (const batch of batches) {
         const row = rows.insertRow(), bot = row.insertCell(), progress = row.insertCell(), results = row.insertCell(), state = row.insertCell(), match = row.insertCell();
-        bot.textContent = batch.bot_name; detail(bot, batch.bot_id);
+        bot.textContent = batch.bot_name + ' · ' + (batch.version ? 'v' + batch.version : I18n.t('Latest')); detail(bot, batch.bot_id);
         if (batch.opponent_id) {
-          detail(bot, batch.opponent_name); detail(bot, batch.opponent_id);
+          detail(bot, batch.opponent_name + ' · ' + (batch.opponent_version ? 'v' + batch.opponent_version : I18n.t('Latest'))); detail(bot, batch.opponent_id);
         }
         detail(bot, I18n.t(batch.game));
         progress.textContent = `${batch.completed} / ${batch.total}`;
@@ -90,7 +106,7 @@
     if (busy || submit.disabled || !form.reportValidity()) return;
     // Reuse the ID after a lost response so retrying cannot enqueue 100 matches twice.
     requestId ||= (globalThis.crypto?.randomUUID?.() || `batch-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-    const body = {bot_id: checked.id, opponent_id: checked.opponent?.id || null, count: Number(count.value), request_id: requestId};
+    const body = {bot_id: checked.id, opponent_id: checked.opponent?.id || null, version: checked.selectedVersion, opponent_version: checked.selectedOpponentVersion, count: Number(count.value), request_id: requestId};
     busy = true; controls(); status.textContent = I18n.t("Queueing matches…"); status.dataset.error = 'false';
     try {
       const batch = await request('/api/admin/bot-queue', {method: 'POST', headers: {'Content-Type': "application/json"}, body: JSON.stringify(body)});
@@ -104,10 +120,6 @@
   });
   refresh.addEventListener('click', load);
   document.getElementById('bot-queue-tab').addEventListener('admin-tab-selected', load);
-  const timer = setInterval(() => {
-    if (!document.hidden && !document.getElementById('bot-queue-panel').hidden) load();
-  }, 2000);
-  window.addEventListener('pagehide', () => clearInterval(timer));
   controls();
 })();
 

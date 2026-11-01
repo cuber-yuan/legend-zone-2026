@@ -109,6 +109,8 @@ def dangerous_operation(
 class BotBatchRequest(BaseModel):
     bot_id: str = Field(min_length=1, max_length=100)
     opponent_id: str | None = Field(default=None, max_length=100)
+    version: int | None = Field(default=None, ge=1, strict=True)
+    opponent_version: int | None = Field(default=None, ge=1, strict=True)
     count: int = Field(ge=1, le=100, strict=True)
     request_id: str = Field(min_length=8, max_length=80, pattern=r"^[a-zA-Z0-9-]+$")
 
@@ -133,7 +135,7 @@ def enqueue_bot_batch(
 ):
     try:
         return request.app.state.matches.bot_queue.enqueue(
-            body.bot_id, body.count, body.request_id, body.opponent_id
+            body.bot_id, body.count, body.request_id, body.opponent_id, body.version, body.opponent_version
         )
     except QueueConflict as error:
         raise HTTPException(409, str(error))

@@ -40,6 +40,7 @@ class BotMatchQueue:
             "game": bot["game"],
             "version": bot["version_number"],
             "opponents": len(self._opponents(bot)),
+            "versions": self.matches.db.all("SELECT version_number FROM bot_versions WHERE bot_id=? ORDER BY version_number DESC", (bot_id,)),
         }
 
     def _opponents(self, bot):
@@ -49,7 +50,7 @@ class BotMatchQueue:
             if item["id"] != bot["id"]
         ]
 
-    def enqueue(self, bot_id, count, request_id, opponent_id=None):
+    def enqueue(self, bot_id, count, request_id, opponent_id=None, version=None, opponent_version=None):
         opponent_id = (opponent_id or "").strip() or None
         if type(count) is not int or not 1 <= count <= 100:
             raise ValueError("Choose between 1 and 100 matches.")
@@ -60,6 +61,8 @@ class BotMatchQueue:
                     existing["bot_id"] != bot_id
                     or existing["total"] != count
                     or existing.get("opponent_id") != opponent_id
+                    or existing.get("version") != version
+                    or existing.get("opponent_version") != opponent_version
                 ):
                     raise QueueConflict(
                         "This request ID was already used for another batch."
@@ -76,6 +79,9 @@ class BotMatchQueue:
                 )
             bot = self.lookup(bot_id)
             opponent = self.lookup(opponent_id) if opponent_id else None
+            for selected, number in ((bot, version), (opponent, opponent_version)):
+                if number is not None and (type(number) is not int or not selected or number not in [v['version_number'] for v in selected['versions']]):
+                    raise ValueError("Invalid version number.")
             if opponent and opponent["game"] != bot["game"]:
                 raise ValueError("Both Bots must belong to the same game.")
             if not opponent and not bot["opponents"]:
@@ -84,6 +90,8 @@ class BotMatchQueue:
                 "id": request_id,
                 "bot_id": bot_id,
                 "bot_name": bot["name"],
+                "version": version,
+                "opponent_version": opponent_version,
                 "opponent_id": opponent_id,
                 "opponent_name": opponent["name"] if opponent else None,
                 "game": bot["game"],
@@ -189,10 +197,10 @@ class BotMatchQueue:
             if not opponents:
                 raise ValueError("No opponents remain for this game.")
             opponent = random.choice(opponents)
-        primary = {"type": "bot", "bot_id": bot["id"]}
+        primary = {"type": "bot", "bot_id": bot["id"], "version": batch.get("version")}
         players = [
             primary,
-            {"type": "bot", "bot_id": opponent["id"]},
+            {"type": "bot", "bot_id": opponent["id"], "version": batch.get("opponent_version")},
         ]
         random.shuffle(players)
         primary_seat = next(

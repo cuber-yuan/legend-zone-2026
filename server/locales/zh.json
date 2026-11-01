@@ -836,5 +836,7 @@
   " moves)": " 步）",
   " turns)": " 回合）",
   "Permanently delete all matches, replays and Debug records for this game. Current ratings and rating history are retained; replay links are removed.": "永久删除此游戏的全部对局、回放和调试记录。保留当前评分和评分历史，移除回放链接。",
-  "Reset every Bot version in this game to 1500. Previous rating history is deleted and replaced with a new baseline. Match records are retained.": "将此游戏全部 Bot 版本的评分重置为 1500。删除旧评分历史，创建新的初始评分记录，保留对局记录。"
+  "Reset every Bot version in this game to 1500. Previous rating history is deleted and replaced with a new baseline. Match records are retained.": "将此游戏全部 Bot 版本的评分重置为 1500。删除旧评分历史，创建新的初始评分记录，保留对局记录。",
+  "Matches with older versions are unrated.": "含旧版本，对局不计 rating。",
+  "Leave the second Bot empty for random opponents. Seats are randomized. Older versions and identical Bots do not affect ratings. Batches are discarded when the server restarts.": "第二个 Bot 留空时随机选择对手，每场随机分配席位。含旧版本或同 Bot 对战不计评分。服务器重启后队列会丢弃。"
 }

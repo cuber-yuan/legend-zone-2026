@@ -54,3 +54,7 @@
   .db-page-size { flex: 0 0 4rem; }
   .db-value { max-width: 15rem; }
 }
+
+.queue-bot-selection { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: .3rem; }
+.queue-bot-selection select { background: transparent; border: 0; border-bottom: 1px solid #cbd5e1; color: #334155; font-size: .75rem; padding: .15rem; max-width: 100%; }
+.queue-bot-selection select:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
