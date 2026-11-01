@@ -410,7 +410,7 @@ def match_page(match_id: str, request: Request):
         value[key] = parse_json(value[key], default)
     template = "snake.html" if game.kind == "snake" else game.slug + ".html"
     return render(
-        request, template, "main.match_view", match_id=match_id, match=value, bots=[]
+        request, template, "main.match_view", match_id=match_id, match=value, bots=[], create_match_game=game.public()
     )
 
 

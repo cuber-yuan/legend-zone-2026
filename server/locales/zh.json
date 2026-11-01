@@ -838,5 +838,11 @@
   "Permanently delete all matches, replays and Debug records for this game. Current ratings and rating history are retained; replay links are removed.": "永久删除此游戏的全部对局、回放和调试记录。保留当前评分和评分历史，移除回放链接。",
   "Reset every Bot version in this game to 1500. Previous rating history is deleted and replaced with a new baseline. Match records are retained.": "将此游戏全部 Bot 版本的评分重置为 1500。删除旧评分历史，创建新的初始评分记录，保留对局记录。",
   "Matches with older versions are unrated.": "含旧版本，对局不计 rating。",
-  "Leave the second Bot empty for random opponents. Seats are randomized. Older versions and identical Bots do not affect ratings. Batches are discarded when the server restarts.": "第二个 Bot 留空时随机选择对手，每场随机分配席位。含旧版本或同 Bot 对战不计评分。服务器重启后队列会丢弃。"
+  "Leave the second Bot empty for random opponents. Seats are randomized. Older versions and identical Bots do not affect ratings. Batches are discarded when the server restarts.": "第二个 Bot 留空时随机选择对手，每场随机分配席位。含旧版本或同 Bot 对战不计评分。服务器重启后队列会丢弃。",
+  "Continue from this turn": "从本回合继承",
+  "Pause playback to inherit this turn.": "暂停播放器后可从本回合继承。",
+  "Inherited matches do not affect ratings.": "继承对局不计评分。",
+  "This position has already finished.": "当前局面已结束，无法继续。",
+  "Source match not found or belongs to another game.": "原对局不存在或属于其他游戏。",
+  "Replay position is unavailable.": "该回放位置不可用。"
 }

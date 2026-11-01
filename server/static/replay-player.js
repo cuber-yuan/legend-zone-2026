@@ -63,7 +63,7 @@ class ReplayController {
         on('replaySlider', 'input', (e) => this.goto(parseInt(e.target.value, 10)));
         on('replaySpeed', 'change', (e) => this.setSpeed(parseFloat(e.target.value) || 1));
         on('replayControls', 'keydown', (e) => {
-            if (e.target.closest("[data-replay-debug]")) return;
+            if (e.target.closest("[data-replay-debug]") || document.querySelector('#modal-player-setup:not(.hidden)')) return;
             if (e.target.matches("input, select, textarea, a")) return;
             if (e.key === 'ArrowLeft') { e.preventDefault(); this.step(-1); }
             else if (e.key === 'ArrowRight') { e.preventDefault(); this.step(1); }
@@ -125,6 +125,7 @@ class ReplayController {
         if (this.playing || this.maxIndex <= 0) return;
         if (this.index >= this.maxIndex) this.render(0); // restart from beginning
         this.playing = true;
+        this._syncContinuation();
         this._setPlayIcon(true);
         if (this.onIntervalChange) this.onIntervalChange(this.intervalMs);
         this.timer = setInterval(() => {
@@ -140,6 +141,7 @@ class ReplayController {
         clearTimeout(this.loopTimer);
         this.loopTimer = null;
         this.playing = false;
+        this._syncContinuation();
         this._setPlayIcon(false);
         if (this.timer) {
             clearInterval(this.timer);
@@ -186,7 +188,15 @@ class ReplayController {
         if (text) text.textContent = label;
     }
 
+    _syncContinuation() {
+        const root = document.getElementById('replayControls');
+        if (root) root.dataset.playing = String(this.playing);
+        const button = document.getElementById('btn-create-table');
+        if (button && root?.contains(button)) button.disabled = this.playing;
+    }
+
     _syncUI() {
+        this._syncContinuation();
         const counter = document.getElementById(this.counterId);
         if (counter) counter.textContent = this.index + ' / ' + this.maxIndex;
 

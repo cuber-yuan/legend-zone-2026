@@ -4,6 +4,7 @@
 <script>
 initMatchSetup({
   {% if not create_match_game %}socket: socket,{% endif %}
+  sourceMatch: {{ match_id | tojson if match_id else 'null' }},
   isAuthenticated: {{ current_user.is_authenticated | tojson }},
   username: {{ current_user.username | tojson if current_user.is_authenticated else 'null' }},
   game: {{ create_match_game | tojson if create_match_game else 'null' }}

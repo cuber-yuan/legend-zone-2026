@@ -9,7 +9,7 @@ from .ratings import settle
 from .util import now, parse_json
 
 
-def create_match(db, game_value, choices, user):
+def create_match(db, game_value, choices, user, *, unrated=False):
     game = get_game(game_value)
     if not isinstance(choices, list) or len(choices) != 2:
         raise ValueError("Choose exactly two players.")
@@ -65,7 +65,7 @@ def create_match(db, game_value, choices, user):
                     "bot_id": row["id"],
                     "owner_id": row["user_id"],
                     "version": row["version_number"],
-                    "rating_eligible": row["version_number"] == latest,
+                    "rating_eligible": not unrated and row["version_number"] == latest,
                 }
                 snapshot = (
                     match_id,

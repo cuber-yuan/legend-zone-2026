@@ -12,6 +12,7 @@ from threading import Condition, Event, Lock, Thread
 from .bot_queue import BotMatchQueue, MatchCapacityError
 from .bots import list_bots, selected_version
 from .execution import Execution, Executor
+from .continuation import load as load_continuation, restore as restore_continuation
 from .game_state import snapshot
 from .games import GAMES, create_judge, get_game
 from .matches import create_match, persist_result
@@ -36,6 +37,7 @@ class Job:
     pending_result: tuple | None = None
     trace: object = None
     error: str | None = None
+    continuation: dict | None = None
     step_timeout: float = 1
 
     def view(self):
@@ -63,7 +65,12 @@ class Matches:
         self.scheduler = None
         self.bot_queue = BotMatchQueue(self)
 
-    def create(self, game, players, user=None):
+    def create(self, game, players, user=None, continuation=None):
+        inherited = (
+            load_continuation(self, game, continuation)
+            if continuation is not None
+            else None
+        )
         with self.lock:
             if self.stopping.is_set():
                 raise ValueError("The server is shutting down.")
@@ -73,8 +80,10 @@ class Matches:
                 and sum(job.owner == user["id"] for job in self.jobs.values()) >= 4
             ):
                 raise MatchCapacityError("Too many pending matches. Please wait.")
-            match_id = create_match(self.db, game, players, user)
-            job = Job(match_id, user["id"] if user else None)
+            match_id = create_match(
+                self.db, game, players, user, unrated=inherited is not None
+            )
+            job = Job(match_id, user["id"] if user else None, continuation=inherited)
             self.jobs[match_id] = job
             self.pool.submit(self._run, job)
         return match_id
@@ -165,6 +174,12 @@ class Matches:
                 if game.kind != "board"
                 else {"board": judge.board, "side": judge.side}
             )
+            inherited_events = []
+            if job.continuation is not None:
+                (
+                    judge, initial, inherited_requests, inherited_responses,
+                    inherited_state, inherited_events,
+                ) = restore_continuation(game, job.continuation)
             trace.event(
                 0,
                 "judge",
@@ -173,6 +188,10 @@ class Matches:
                     "stdout": initial,
                     "status": "success",
                     "bot_step_timeout_ms": round(job.step_timeout * 1000),
+                    "inherited_from": {
+                        "match_id": job.continuation["match_id"],
+                        "frame": job.continuation["frame"],
+                    } if job.continuation else None,
                 },
                 "judge",
             )
@@ -186,8 +205,21 @@ class Matches:
                 else None
             )
             responses = [[], []]
+            start_turn = 0
+            if job.continuation is not None:
+                start_turn = job.continuation["frame"]
+                requests, responses = inherited_requests, inherited_responses
+                with job.condition:
+                    job.history = deepcopy(job.continuation["history"])
+                    job.displays = deepcopy(job.continuation["displays"])
+                    job.state = inherited_state
+                for index, event in enumerate(inherited_events, 1):
+                    trace.event(
+                        index, "judge",
+                        dict(event, status="success", inherited=True), "judge",
+                    )
             reason = "turn_limit"
-            for turn in range(1, game.max_turns + 1):
+            for turn in range(start_turn + 1, game.max_turns + 1):
                 if self.stopping.is_set():
                     raise InterruptedError("Server shutdown.")
                 with job.condition:

@@ -40,6 +40,7 @@
       <button type="button" class="rd-failed" data-debug-failure hidden aria-pressed="false">{{ _("Failed round") }}</button>
     </div>
     <div id="replayDebugPanel" data-debug-panel hidden>
+      <button id="btn-create-table" type="button" class="rp-button" disabled title="{{ _('Pause playback to inherit this turn.') }}">{{ _('Continue from this turn') }}</button>
       <p class="rd-notice" data-debug-notice role="status"></p>
       <div data-debug-content hidden>
         <div class="rd-heading"><strong data-debug-title></strong><span data-debug-frame></span></div>

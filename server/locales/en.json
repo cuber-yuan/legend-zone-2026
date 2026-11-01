@@ -838,5 +838,11 @@
   "Permanently delete all matches, replays and Debug records for this game. Current ratings and rating history are retained; replay links are removed.": "Permanently delete all matches, replays and Debug records for this game. Current ratings and rating history are retained; replay links are removed.",
   "Reset every Bot version in this game to 1500. Previous rating history is deleted and replaced with a new baseline. Match records are retained.": "Reset every Bot version in this game to 1500. Previous rating history is deleted and replaced with a new baseline. Match records are retained.",
   "Matches with older versions are unrated.": "Matches with older versions are unrated.",
-  "Leave the second Bot empty for random opponents. Seats are randomized. Older versions and identical Bots do not affect ratings. Batches are discarded when the server restarts.": "Leave the second Bot empty for random opponents. Seats are randomized. Older versions and identical Bots do not affect ratings. Batches are discarded when the server restarts."
+  "Leave the second Bot empty for random opponents. Seats are randomized. Older versions and identical Bots do not affect ratings. Batches are discarded when the server restarts.": "Leave the second Bot empty for random opponents. Seats are randomized. Older versions and identical Bots do not affect ratings. Batches are discarded when the server restarts.",
+  "Continue from this turn": "Continue from this turn",
+  "Pause playback to inherit this turn.": "Pause playback to inherit this turn.",
+  "Inherited matches do not affect ratings.": "Inherited matches do not affect ratings.",
+  "This position has already finished.": "This position has already finished.",
+  "Source match not found or belongs to another game.": "Source match not found or belongs to another game.",
+  "Replay position is unavailable.": "Replay position is unavailable."
 }

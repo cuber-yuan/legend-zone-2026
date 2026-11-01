@@ -36,14 +36,26 @@ def listing(
     )
 
 
+class ContinuationChoice(BaseModel):
+    match_id: str = Field(min_length=1, max_length=100)
+    frame: StrictInt = Field(ge=0, le=225)
+
+
 class MatchChoice(BaseModel):
+    continuation: ContinuationChoice | None = None
     game: str
     players: list[dict] = Field(min_length=2, max_length=2)
 
 
 @router.post("/matches")
 def create(body: MatchChoice, request: Request, user=Depends(require_user)):
-    return {"id": request.app.state.matches.create(body.game, body.players, user)}
+    match_id = request.app.state.matches.create(
+        body.game,
+        body.players,
+        user,
+        continuation=body.continuation.model_dump() if body.continuation else None,
+    )
+    return {"id": match_id}
 
 
 @router.get("/matches/{match_id}")

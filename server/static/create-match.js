@@ -12,7 +12,7 @@ window.initMatchSetup = function (options) {
     const lineupNote = document.getElementById('lineup-note');
     const btnStartGame = document.getElementById('btn-start-game');
 
-    let selectedGame = null, setupRequest = 0;
+    let selectedGame = null, setupRequest = 0, continuation = null;
     const isAuthenticated = options.isAuthenticated;
     const CURRENT_USERNAME = options.username;
     const HUMAN_LABEL = CURRENT_USERNAME || I18n.t("Player");
@@ -77,6 +77,11 @@ window.initMatchSetup = function (options) {
     }
 
     btnCreate.addEventListener('click', async () => {
+        if (options.sourceMatch) {
+            const replay = document.getElementById('replayControls');
+            if (replay.dataset.playing !== 'false' || replay.hidden) return;
+            continuation = {match_id: options.sourceMatch, frame: Number(replay.dataset.frame || 0)};
+        }
         btnCreate.classList.add('no-shine');
         if (!isAuthenticated) {
             alert(I18n.t("Please log in to create a match."));
@@ -178,7 +183,7 @@ window.initMatchSetup = function (options) {
         const lineup = currentLineup();
         const stuck = lineup.some((s) => s.type === 'bot' && (!s.botId || !s.version));
         btnStartGame.disabled = stuck;
-        lineupNote.textContent = stuck ? I18n.t("A bot seat still has no bot to pick.") :
+        lineupNote.textContent = continuation ? I18n.t('Inherited matches do not affect ratings.') : stuck ? I18n.t("A bot seat still has no bot to pick.") :
             lineup.some(s => s.type === 'bot' && s.oldVersion) ? I18n.t("Older bot versions do not affect ratings for either player.") : '';
         syncGameTable();
     }
@@ -307,7 +312,7 @@ window.initMatchSetup = function (options) {
             const resp = await platformFetch('/api/matches', {
                 method: 'POST',
                 headers: { 'Content-Type': "application/json" },
-                body: JSON.stringify({ game: selectedGame.slug, players: players.map(p => ({type:p.type,bot_id:p.botId,version:p.version})) })
+                body: JSON.stringify({ game: selectedGame.slug, continuation, players: players.map(p => ({type:p.type,bot_id:p.botId,version:p.version})) })
             });
             const data = await resp.json();
             if (data.id) {
