@@ -846,5 +846,12 @@
   "Source match not found or belongs to another game.": "原对局不存在或属于其他游戏。",
   "Replay position is unavailable.": "该回放位置不可用。",
   "Continue here": "从此继续",
-  "Choose new players and continue from the current turn.": "重新选择双方，从当前回合继续。"
+  "Choose new players and continue from the current turn.": "重新选择双方，从当前回合继续。",
+  "Game settings": "游戏设置",
+  "Bot time limit for {0} (seconds)": "{0} Bot 单步时限（秒）",
+  "Automatic ladder for {0}": "{0} 自动天梯",
+  "Automatic ladder": "自动天梯",
+  "Game switches use the shared ladder interval; 0 disables all automatic ladder matches. Disabling a game leaves existing matches and manual matches unchanged.": "各游戏共用天梯频率；频率为 0 时全部关闭。关闭开关不影响已创建的对局或手动对局。",
+  "Set automatic ladder participation for every game.": "请为每个游戏设置是否参与自动天梯。",
+  "Game ladder settings are missing.": "缺少游戏天梯设置。"
 }

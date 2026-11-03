@@ -4,7 +4,7 @@ from contextlib import closing
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, StrictInt
+from pydantic import BaseModel, Field, StrictBool, StrictInt
 
 from .admin_operations import OperationConflict, perform
 from .bot_queue import QueueConflict
@@ -75,6 +75,7 @@ class SiteSettingsUpdate(BaseModel):
         ge=0, le=MAX_LADDER_INTERVAL_SECONDS, multiple_of=60, strict=True
     )
     bot_time_limits_ms: dict[str, StrictInt] | None = None
+    ladder_enabled: dict[str, StrictBool] | None = None
 
 
 @router.get("/admin/settings")
@@ -87,7 +88,8 @@ def update_site_settings(
     body: SiteSettingsUpdate, request: Request, user=Depends(require_admin)
 ):
     return SiteSettings(request.app.state.db).update(
-        body.chat_history_hours, body.ladder_interval_seconds, body.bot_time_limits_ms
+        body.chat_history_hours, body.ladder_interval_seconds, body.bot_time_limits_ms,
+        body.ladder_enabled,
     )
 
 

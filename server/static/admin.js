@@ -335,6 +335,7 @@
   const hours = document.getElementById('chat-history-hours');
   const ladder = document.getElementById('ladder-interval-minutes');
   const limits = Array.from(form.querySelectorAll('[data-game-time-limit]'));
+  const ladders = Array.from(form.querySelectorAll('[data-game-ladder]'));
   const save = document.getElementById('site-settings-save');
   const refresh = document.getElementById('site-settings-refresh');
   const status = document.getElementById('site-settings-status');
@@ -348,8 +349,10 @@
     const value = Number(hours.value);
     const seconds = Number(ladder.value) * 60;
     const timeLimits = Object.fromEntries(limits.map(input => [input.dataset.gameTimeLimit, Math.round(Number(input.value) * 1000)]));
+    const ladderEnabled = Object.fromEntries(ladders.map(input => [input.dataset.gameLadder, input.checked]));
     hours.disabled = ladder.disabled = save.disabled = refresh.disabled = true;
     limits.forEach(input => { input.disabled = true; });
+    ladders.forEach(input => { input.disabled = true; });
     form.setAttribute('aria-busy', 'true');
     status.textContent = saving ? I18n.t("Saving site settings…") : I18n.t("Loading site settings…");
     status.dataset.error = 'false';
@@ -357,7 +360,7 @@
       const response = await platformFetch(endpoint, saving ? {
         method: 'POST',
         headers: {'Content-Type': "application/json"},
-        body: JSON.stringify({chat_history_hours: value, ladder_interval_seconds: seconds, bot_time_limits_ms: timeLimits}),
+        body: JSON.stringify({chat_history_hours: value, ladder_interval_seconds: seconds, bot_time_limits_ms: timeLimits, ladder_enabled: ladderEnabled}),
       } : {cache: 'no-store'});
       if (response.redirected) throw new Error(I18n.t("Your session has expired. Please sign in again."));
       const data = await response.json().catch(() => ({}));
@@ -365,6 +368,7 @@
       hours.value = data.chat_history_hours;
       ladder.value = data.ladder_interval_seconds / 60;
       limits.forEach(input => { input.value = data.bot_time_limits_ms[input.dataset.gameTimeLimit] / 1000; });
+      ladders.forEach(input => { input.checked = data.ladder_enabled[input.dataset.gameLadder]; });
       loaded = true;
       status.textContent = saving ? I18n.t("Saved. Chat and ladder settings apply within 30 seconds; Bot time limits apply to newly started matches.") : '';
     } catch (error) {
@@ -373,6 +377,7 @@
     } finally {
       hours.disabled = ladder.disabled = save.disabled = !loaded;
       limits.forEach(input => { input.disabled = !loaded; });
+      ladders.forEach(input => { input.disabled = !loaded; });
       refresh.disabled = false;
       busy = false;
       form.removeAttribute('aria-busy');

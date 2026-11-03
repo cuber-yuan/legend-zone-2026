@@ -846,5 +846,12 @@
   "Source match not found or belongs to another game.": "Source match not found or belongs to another game.",
   "Replay position is unavailable.": "Replay position is unavailable.",
   "Continue here": "Continue here",
-  "Choose new players and continue from the current turn.": "Choose new players and continue from the current turn."
+  "Choose new players and continue from the current turn.": "Choose new players and continue from the current turn.",
+  "Game settings": "Game settings",
+  "Bot time limit for {0} (seconds)": "Bot time limit for {0} (seconds)",
+  "Automatic ladder for {0}": "Automatic ladder for {0}",
+  "Automatic ladder": "Automatic ladder",
+  "Game switches use the shared ladder interval; 0 disables all automatic ladder matches. Disabling a game leaves existing matches and manual matches unchanged.": "Game switches use the shared ladder interval; 0 disables all automatic ladder matches. Disabling a game leaves existing matches and manual matches unchanged.",
+  "Set automatic ladder participation for every game.": "Set automatic ladder participation for every game.",
+  "Game ladder settings are missing.": "Game ladder settings are missing."
 }

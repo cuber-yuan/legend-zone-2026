@@ -41,6 +41,8 @@ CREATE TABLE games (
     author_id INTEGER,
     min_players INTEGER DEFAULT 2,
     max_players INTEGER DEFAULT 4,
+    ladder_enabled INTEGER NOT NULL DEFAULT 1
+        CHECK (typeof(ladder_enabled) = 'integer' AND ladder_enabled IN (0,1)),
     bot_step_timeout_ms INTEGER NOT NULL DEFAULT 1000
         CHECK (typeof(bot_step_timeout_ms) = 'integer'
             AND bot_step_timeout_ms BETWEEN 100 AND 600000 AND bot_step_timeout_ms % 100 = 0),

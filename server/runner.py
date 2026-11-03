@@ -384,7 +384,8 @@ class Matches:
         site_settings = SiteSettings(self.db)
         while not self.stopping.is_set():
             try:
-                configured_interval = site_settings.read()["ladder_interval_seconds"]
+                configuration = site_settings.read()
+                configured_interval = configuration["ladder_interval_seconds"]
                 now = time.monotonic()
                 if configured_interval != interval:
                     interval = configured_interval
@@ -400,6 +401,8 @@ class Matches:
                 if interval and now >= next_auto:
                     next_auto = now + interval
                     for game in GAMES:
+                        if not configuration["ladder_enabled"][game]:
+                            continue
                         bots = list_bots(self.db, game)
                         if len(bots) >= 2:
                             selected = random.sample(bots, 2)

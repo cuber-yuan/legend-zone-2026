@@ -18,7 +18,15 @@ class SiteSettings:
         if settings is None:
             raise ValueError("Site settings are missing. Contact the administrator.")
         settings["bot_time_limits_ms"] = self.bot_time_limits()
+        settings["ladder_enabled"] = self.ladder_enabled()
         return settings
+
+    def ladder_enabled(self):
+        rows = self.db.all("SELECT name,ladder_enabled FROM games")
+        values = {row["name"]: bool(row["ladder_enabled"]) for row in rows}
+        if any(game.name not in values for game in GAMES.values()):
+            raise ValueError("Game ladder settings are missing.")
+        return {slug: values[game.name] for slug, game in GAMES.items()}
 
     def bot_time_limits(self):
         rows = self.db.all("SELECT name,bot_step_timeout_ms FROM games")
@@ -31,7 +39,8 @@ class SiteSettings:
         return self.bot_time_limits()[get_game(game).slug] / 1000
 
     def update(
-        self, chat_history_hours, ladder_interval_seconds, bot_time_limits_ms=None
+        self, chat_history_hours, ladder_interval_seconds, bot_time_limits_ms=None,
+        ladder_enabled=None,
     ):
         if (
             type(chat_history_hours) is not int
@@ -58,6 +67,11 @@ class SiteSettings:
                 raise ValueError(
                     "Set a time limit for every game: 0.1–600 seconds in 0.1-second increments."
                 )
+        if ladder_enabled is not None and (
+            set(ladder_enabled) != set(GAMES)
+            or any(type(value) is not bool for value in ladder_enabled.values())
+        ):
+            raise ValueError("Set automatic ladder participation for every game.")
         with self.db.connect(write=True) as conn:
             updated = conn.execute(
                 "UPDATE site_settings SET chat_history_hours=?,ladder_interval_seconds=? WHERE singleton=1",
@@ -75,4 +89,12 @@ class SiteSettings:
                     )
                     if updated.rowcount != 1:
                         raise ValueError("Game time limit settings are missing.")
+            if ladder_enabled is not None:
+                for slug, enabled in ladder_enabled.items():
+                    updated = conn.execute(
+                        "UPDATE games SET ladder_enabled=? WHERE name=?",
+                        (int(enabled), GAMES[slug].name),
+                    )
+                    if updated.rowcount != 1:
+                        raise ValueError("Game ladder settings are missing.")
         return self.read()
