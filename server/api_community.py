@@ -1,4 +1,3 @@
-import json
 import re
 import sqlite3
 from contextlib import closing
@@ -151,11 +150,12 @@ def download_batch_debug(batch_id: str, request: Request, user=Depends(require_a
     if not batch or not batch["completed_matches"]:
         raise HTTPException(404, "No completed matches in this batch.")
     return StreamingResponse(
-        (json.dumps(record, ensure_ascii=False) + "\n" for record in queue.export_records(batch)),
-        media_type="application/x-ndjson",
+        queue.export_zip(batch),
+        media_type="application/zip",
         headers={
-            "Content-Disposition": 'attachment; filename="bot-batch-debug.jsonl"',
+            "Content-Disposition": 'attachment; filename="bot-batch-debug.zip"',
             "Cache-Control": "no-store",
+            "X-Accel-Buffering": "no",
         },
     )
 

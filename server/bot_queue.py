@@ -3,6 +3,7 @@
 import json
 import logging
 import random
+from zipfile import ZIP_DEFLATED, ZipFile
 from collections import OrderedDict
 from copy import deepcopy
 from threading import Lock, Thread
@@ -13,6 +14,25 @@ from .util import now
 
 log = logging.getLogger(__name__)
 TERMINAL = {"completed", "failed", "stopped"}
+
+
+class ZipOutput:
+    """Collect only the bytes produced since the previous drain."""
+
+    def __init__(self):
+        self.buffer = bytearray()
+
+    def write(self, data):
+        self.buffer.extend(data)
+        return len(data)
+
+    def flush(self):
+        pass
+
+    def drain(self):
+        data = bytes(self.buffer)
+        self.buffer.clear()
+        return data
 
 
 class QueueConflict(ValueError):
@@ -172,6 +192,31 @@ class BotMatchQueue:
                     "stderr": payload.get("stderr"),
                     "truncated_fields": payload.get("truncated_fields", []),
                 }
+
+    def export_zip(self, batch):
+        output = ZipOutput()
+        with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
+            for record in self.export_records(batch):
+                kind = record["type"]
+                if kind == "batch":
+                    metadata = "batch.json"
+                elif kind == "match":
+                    metadata = f'{record["match_id"]}/match.json'
+                else:
+                    prefix = (
+                        f'{record["match_id"]}/turn-{record["turn"]:03d}/'
+                        f'seat-{record["seat"]}-{record["sequence"]:04d}'
+                    )
+                    for field, suffix in (
+                        ("input", "stdin.txt"), ("stdout", "stdout.txt"), ("stderr", "stderr.txt")
+                    ):
+                        content = record.pop(field)
+                        if content is not None:
+                            archive.writestr(f"{prefix}.{suffix}", content)
+                    metadata = f"{prefix}.json"
+                archive.writestr(metadata, json.dumps(record, ensure_ascii=False, indent=2))
+                yield output.drain()
+        yield output.drain()
 
     def has_pending(self, game):
         with self.lock:
