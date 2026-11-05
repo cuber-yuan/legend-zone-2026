@@ -853,5 +853,6 @@
   "Automatic ladder": "Automatic ladder",
   "Game switches use the shared ladder interval; 0 disables all automatic ladder matches. Disabling a game leaves existing matches and manual matches unchanged.": "Game switches use the shared ladder interval; 0 disables all automatic ladder matches. Disabling a game leaves existing matches and manual matches unchanged.",
   "Set automatic ladder participation for every game.": "Set automatic ladder participation for every game.",
-  "Game ladder settings are missing.": "Game ladder settings are missing."
+  "Game ladder settings are missing.": "Game ladder settings are missing.",
+  "Download Bot I/O": "Download Bot I/O"
 }

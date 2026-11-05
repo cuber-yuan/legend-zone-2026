@@ -1,5 +1,6 @@
 """A bounded, in-process FIFO for administrator-requested Bot matches."""
 
+import json
 import logging
 import random
 from collections import OrderedDict
@@ -107,6 +108,7 @@ class BotMatchQueue:
                 "current_match": None,
                 "current_primary_seat": None,
                 "last_match": None,
+                "completed_matches": [],
                 "error": None,
                 "created_at": now(),
             }
@@ -123,6 +125,48 @@ class BotMatchQueue:
     def listing(self):
         with self.lock:
             return deepcopy(list(self.batches.values()))
+
+    def get(self, batch_id):
+        with self.lock:
+            return deepcopy(self.batches.get(batch_id))
+
+    def export_records(self, batch):
+        yield {"type": "batch", "id": batch["id"], "game": batch["game"],
+               "status": batch["status"], "match_count": batch["completed"]}
+        for match_id in batch["completed_matches"]:
+            with self.matches.db.connect() as conn:
+                conn.execute("BEGIN")
+                players = conn.execute(
+                    "SELECT seat,bot_id_snapshot AS bot_id,player_name AS name,"
+                    "version_number_snapshot AS version FROM match_players "
+                    "WHERE match_id=? ORDER BY seat", (match_id,),
+                ).fetchall()
+                session = conn.execute(
+                    "SELECT status,truncated,incomplete FROM match_debug_sessions WHERE match_id=?",
+                    (match_id,),
+                ).fetchone()
+                events = conn.execute(
+                    "SELECT sequence,turn_index,actor,status,payload FROM match_debug_events "
+                    "WHERE match_id=? AND actor IN ('player_1','player_2') ORDER BY sequence",
+                    (match_id,),
+                ).fetchall()
+            yield {"type": "match", "match_id": match_id,
+                   "players": [dict(player) for player in players],
+                   "debug": dict(session) if session else None}
+            for event in events:
+                payload = json.loads(event["payload"])
+                yield {
+                    "type": "turn",
+                    "match_id": match_id,
+                    "turn": event["turn_index"],
+                    "sequence": event["sequence"],
+                    "seat": int(event["actor"][-1]),
+                    "status": event["status"],
+                    "input": payload.get("input"),
+                    "stdout": payload.get("stdout"),
+                    "stderr": payload.get("stderr"),
+                    "truncated_fields": payload.get("truncated_fields", []),
+                }
 
     def has_pending(self, game):
         with self.lock:
@@ -165,6 +209,7 @@ class BotMatchQueue:
                     )
                     return
                 batch["completed"] += 1
+                batch["completed_matches"].append(match_id)
                 batch["rated" if row["rating_status"] == "applied" else "skipped"] += 1
                 if row["termination_reason"] in ("server_error", "unsupported") or row[
                     "winner"

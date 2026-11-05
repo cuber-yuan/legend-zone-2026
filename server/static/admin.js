@@ -97,6 +97,13 @@
         const id = batch.current_match || batch.last_match;
         if (id) { const link = document.createElement('a'); link.href = I18n.url(`/match/${encodeURIComponent(id)}`); link.textContent = batch.current_match ? I18n.t("Current match") : I18n.t("Last match"); match.append(link); }
         else match.textContent = '—';
+        if (batch.completed > 0) {
+          const link = document.createElement('a');
+          link.className = 'queue-detail';
+          link.href = `/api/admin/bot-queue/${encodeURIComponent(batch.id)}/debug`;
+          link.textContent = I18n.t("Download Bot I/O");
+          match.append(link);
+        }
       }
     } catch (error) { status.textContent = I18n.t(error.message); status.dataset.error = 'true'; }
     finally { loading = false; refresh.disabled = false; }

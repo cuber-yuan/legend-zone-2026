@@ -853,5 +853,6 @@
   "Automatic ladder": "自动天梯",
   "Game switches use the shared ladder interval; 0 disables all automatic ladder matches. Disabling a game leaves existing matches and manual matches unchanged.": "各游戏共用天梯频率；频率为 0 时全部关闭。关闭开关不影响已创建的对局或手动对局。",
   "Set automatic ladder participation for every game.": "请为每个游戏设置是否参与自动天梯。",
-  "Game ladder settings are missing.": "缺少游戏天梯设置。"
+  "Game ladder settings are missing.": "缺少游戏天梯设置。",
+  "Download Bot I/O": "下载 Bot 输入输出"
 }

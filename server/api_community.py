@@ -1,9 +1,10 @@
+import json
 import re
 import sqlite3
 from contextlib import closing
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, StrictBool, StrictInt
 
 from .admin_operations import OperationConflict, perform
@@ -141,6 +142,22 @@ def enqueue_bot_batch(
         )
     except QueueConflict as error:
         raise HTTPException(409, str(error))
+
+
+@router.get("/admin/bot-queue/{batch_id}/debug")
+def download_batch_debug(batch_id: str, request: Request, user=Depends(require_admin)):
+    queue = request.app.state.matches.bot_queue
+    batch = queue.get(batch_id)
+    if not batch or not batch["completed_matches"]:
+        raise HTTPException(404, "No completed matches in this batch.")
+    return StreamingResponse(
+        (json.dumps(record, ensure_ascii=False) + "\n" for record in queue.export_records(batch)),
+        media_type="application/x-ndjson",
+        headers={
+            "Content-Disposition": 'attachment; filename="bot-batch-debug.jsonl"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 def admin_connection(request):
