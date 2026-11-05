@@ -51,11 +51,13 @@
         const line = document.createElement('div'); line.className = 'queue-bot-selection';
         const name = document.createElement('span'); name.textContent = item.name;
         const select = document.createElement('select'); select.setAttribute('aria-label', I18n.t('Version') + ' · ' + item.name);
-        select.append(new Option(I18n.t('Latest') + ' · v' + item.version, ''));
-        for (const v of item.versions) select.append(new Option('v' + v.version_number, v.version_number));
-        select.addEventListener('change', () => { checked[key] = select.value ? Number(select.value) : null; requestId = null; warning(); });
+        select.append(new Option(I18n.t('Latest') + ' · v' + item.version, item.version));
+        for (const v of item.versions) {
+          if (v.version_number !== item.version) select.append(new Option('v' + v.version_number, v.version_number));
+        }
+        select.addEventListener('change', () => { checked[key] = Number(select.value); requestId = null; warning(); });
         line.append(name, select); info.append(line);
-        checked[key] = null;
+        checked[key] = item.version;
       }
       selection(bot, 'selectedVersion');
       if (other) selection(other, 'selectedOpponentVersion');

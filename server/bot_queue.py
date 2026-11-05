@@ -62,8 +62,8 @@ class BotMatchQueue:
                     existing["bot_id"] != bot_id
                     or existing["total"] != count
                     or existing.get("opponent_id") != opponent_id
-                    or existing.get("version") != version
-                    or existing.get("opponent_version") != opponent_version
+                    or existing["requested_version"] != version
+                    or existing["requested_opponent_version"] != opponent_version
                 ):
                     raise QueueConflict(
                         "This request ID was already used for another batch."
@@ -91,8 +91,13 @@ class BotMatchQueue:
                 "id": request_id,
                 "bot_id": bot_id,
                 "bot_name": bot["name"],
-                "version": version,
-                "opponent_version": opponent_version,
+                "requested_version": version,
+                "requested_opponent_version": opponent_version,
+                "version": version if version is not None else bot["version"],
+                "opponent_version": (
+                    opponent_version if opponent_version is not None
+                    else opponent["version"] if opponent else None
+                ),
                 "opponent_id": opponent_id,
                 "opponent_name": opponent["name"] if opponent else None,
                 "game": bot["game"],
