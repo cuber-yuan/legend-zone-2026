@@ -9,11 +9,38 @@ from .common import (
     integer,
     protocol_int,
     random_source,
+    reachable_cells,
     records,
     scores,
 )
 
 DIRECTIONS = ((-1, 0), (0, 1), (1, 0), (0, -1))
+
+
+def validate_custom_map(data, *, mini=False):
+    height, width = data.get("height"), data.get("width")
+    if not all(integer(size) and 2 <= size <= 24 for size in (height, width)):
+        raise ValueError("Map dimensions must be integers from 2 to 24.")
+    if mini and (height, width) != (10, 11):
+        raise ValueError("Mini Snake requires 10 rows and 11 columns.")
+    obstacles = data.get("obstacle")
+    if not isinstance(obstacles, list) or len(obstacles) > height * width - 2:
+        raise ValueError("Invalid obstacle list.")
+    judge = Snake({"height": height, "width": width, "obstacle": obstacles}, mini=mini)
+    if len(judge.obstacles) != len(obstacles):
+        raise ValueError("Obstacle coordinates must be unique.")
+    if any((height + 1 - x, width + 1 - y) not in judge.obstacles
+           for x, y in judge.obstacles):
+        raise ValueError("Obstacles must be symmetric about the center.")
+    open_cells = {
+        (x, y) for x in range(1, height + 1) for y in range(1, width + 1)
+    } - judge.obstacles
+    if (height, width) not in reachable_cells(open_cells, (1, 1), DIRECTIONS):
+        raise ValueError("The spawn points must be connected.")
+    return {
+        **judge.initdata,
+        "obstacle": [{"x": x, "y": y} for x, y in sorted(judge.obstacles)],
+    }
 
 
 class Snake:

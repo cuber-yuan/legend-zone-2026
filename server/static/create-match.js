@@ -16,6 +16,7 @@ window.initMatchSetup = function (options) {
     const isAuthenticated = options.isAuthenticated;
     const CURRENT_USERNAME = options.username;
     const HUMAN_LABEL = CURRENT_USERNAME || I18n.t("Player");
+    const mapEditor = initSnakeMapEditor(updateLineupNote);
 
     // openGameTable() runs before the seats are (re)rendered, so the lineup rides
     // along with table_open instead of a fresh table briefly showing two empty seats.
@@ -184,6 +185,7 @@ window.initMatchSetup = function (options) {
         const stuck = lineup.some((s) => s.type === 'bot' && (!s.botId || !s.version));
         btnStartGame.disabled = stuck;
         lineupNote.textContent = continuation ? I18n.t('Inherited matches do not affect ratings.') : stuck ? I18n.t("A bot seat still has no bot to pick.") :
+            mapEditor.map ? I18n.t("Custom maps do not affect ratings.") :
             lineup.some(s => s.type === 'bot' && s.oldVersion) ? I18n.t("Older bot versions do not affect ratings for either player.") : '';
         syncGameTable();
     }
@@ -236,6 +238,7 @@ window.initMatchSetup = function (options) {
 
     function showPlayerSetup() {
         const request = ++setupRequest, game = selectedGame;
+        mapEditor.reset(continuation ? null : game.slug);
         playerGameName.textContent = I18n.t(selectedGame.name);
         openGameTable();
 
@@ -284,7 +287,7 @@ window.initMatchSetup = function (options) {
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
+        if (e.key !== 'Escape' || mapEditor.open) return;
         const versionPicker = playerSlots.querySelector('.seat-version[open]');
         if (versionPicker) {
             versionPicker.open = false;
@@ -312,13 +315,14 @@ window.initMatchSetup = function (options) {
             const resp = await platformFetch('/api/matches', {
                 method: 'POST',
                 headers: { 'Content-Type': "application/json" },
-                body: JSON.stringify({ game: selectedGame.slug, continuation, players: players.map(p => ({type:p.type,bot_id:p.botId,version:p.version})) })
+                body: JSON.stringify({ game: selectedGame.slug, continuation, initdata: mapEditor.map, players: players.map(p => ({type:p.type,bot_id:p.botId,version:p.version})) })
             });
             const data = await resp.json();
             if (data.id) {
                 window.location.href = I18n.url(`/match/${data.id}`);
             } else {
-                alert('Failed to create match: ' + (data.error || data.detail || I18n.t("Unknown error")));
+                const error = data.error || data.detail;
+                alert('Failed to create match: ' + I18n.t(typeof error === 'string' ? error : "Unknown error"));
             }
         } catch (e) {
             alert('Failed to create match: ' + e.message);

@@ -171,3 +171,24 @@
     .dialog-foot { flex-direction: column-reverse; align-items: stretch; }
     .dialog-actions { margin-left: 0; }
   }
+
+  #snake-map-setting { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; font-size: .85rem; color: #475569; }
+  #snake-map-setting[hidden], #snake-map-setting button[hidden] { display: none; }
+  #snake-map-editor { position: fixed; inset: 0; margin: auto; width: calc(100% - 2rem); max-width: 38rem; max-height: calc(100% - 2rem); overflow: auto; overscroll-behavior: contain; }
+  #snake-map-editor:not([open]) { display: none; }
+  #snake-map-editor::backdrop { background: rgb(15 23 42 / .55); backdrop-filter: blur(3px); }
+  .snake-map-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin: .65rem 0; }
+  .snake-map-tools label { display: flex; align-items: center; gap: .3rem; font-size: .8rem; }
+  .snake-map-tools label input { width: 3.9rem; }
+  .snake-map-tools .seg-btn[aria-pressed=true] { background: #fff; color: #1d4ed8; box-shadow: 0 1px 3px rgb(15 23 42 / .2); }
+  .snake-map-grid { display: grid; grid-template-columns: repeat(var(--map-width), minmax(0, 1fr)); width: min(100%, calc(var(--map-width) * 1.85rem)); margin: .65rem auto; border: 1px solid #cbd5e1; background: #cbd5e1; gap: 1px; touch-action: none; user-select: none; }
+  .snake-map-cell { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; background: #f1f5f9; cursor: crosshair; color: white; padding: 0; font-size: clamp(.45rem, 1.5vw, .65rem); }
+  .snake-map-cell[aria-pressed=true] { background: #475569; }
+  .snake-map-cell[data-spawn="1"] { background: #2563eb; }
+  .snake-map-cell[data-spawn="2"] { background: #b45309; }
+  .snake-map-cell:focus-visible { position: relative; outline: 2px solid #2563eb; outline-offset: 0; z-index: 1; }
+  #snake-map-editor .snake-map-error { color: #b91c1c; }
+  .snake-map-error:empty { display: none; }
+  .snake-map-json { margin-top: .7rem; font-size: .8rem; color: #475569; }
+  .snake-map-json summary { cursor: pointer; }
+  .snake-map-json textarea { margin-top: .5rem; font-family: ui-monospace, monospace; }

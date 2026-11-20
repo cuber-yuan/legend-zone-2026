@@ -9,7 +9,7 @@ from .ratings import settle
 from .util import now, parse_json
 
 
-def create_match(db, game_value, choices, user, *, unrated=False):
+def create_match(db, game_value, choices, user, *, unrated=False, initial_display=None):
     game = get_game(game_value)
     if not isinstance(choices, list) or len(choices) != 2:
         raise ValueError("Choose exactly two players.")
@@ -83,8 +83,9 @@ def create_match(db, game_value, choices, user, *, unrated=False):
             players[f"player_{seat}"] = player
             snapshots.append(snapshot)
         conn.execute(
-            "INSERT INTO matches(id,game,players,rating_status) VALUES (?,?,?,'pending')",
-            (match_id, game.name, json.dumps(players)),
+            "INSERT INTO matches(id,game,players,rating_status,displays) VALUES (?,?,?,'pending',?)",
+            (match_id, game.name, json.dumps(players),
+             json.dumps([initial_display] if initial_display is not None else [])),
         )
         conn.executemany(
             "INSERT INTO match_players(match_id,seat,player_type,bot_id,bot_version_id,bot_id_snapshot,player_name,version_number_snapshot,snapshot_source) VALUES (?,?,?,?,?,?,?,?,?)",

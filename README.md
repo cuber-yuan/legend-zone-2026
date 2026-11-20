@@ -10,6 +10,7 @@ Legend Zone is a bot battle platform. Upload a Python or C++ program to compete 
 - Bot battles, human vs. bot matches, two-player matches, and automatic ladder matches. Selecting an older bot version disables rating changes for both players.
 - Live spectating, shared replay controls, and a public Debug panel showing bot input, output, and stderr for each turn.
 - Continue a paused replay from its current position with newly selected players. Inherited matches retain the original history and do not affect ratings.
+- Create unrated Snake and Mini Snake matches on custom maps with a symmetric obstacle editor and JSON import and export.
 - Per-game Bot decision time limits in Admin Console settings, from 0.1 to 60 seconds. Each match keeps the limits selected when execution starts.
 - Bot labels colored continuously by the latest version's rating, leaderboards, rating history, user profiles, and recent matches for each bot.
 

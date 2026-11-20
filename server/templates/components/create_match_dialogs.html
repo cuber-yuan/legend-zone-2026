@@ -43,6 +43,13 @@
                 <span class="dialog-label" id="player-slots-label">{{ _("Contestants") }}</span>
                 <div id="player-slots" class="seat-stack" role="group" aria-labelledby="player-slots-label"></div>
             </div>
+            <div id="snake-map-setting" hidden>
+                <span><strong>{{ _("Map") }}</strong> · <span data-map-summary>{{ _("Random map") }}</span></span>
+                <div class="dialog-actions">
+                    <button type="button" class="dlg-btn dlg-btn-ghost" data-map-random hidden>{{ _("Use random map") }}</button>
+                    <button type="button" class="dlg-btn dlg-btn-ghost" data-map-edit aria-haspopup="dialog" aria-controls="snake-map-editor">{{ _("Edit") }}</button>
+                </div>
+            </div>
             <div class="dialog-foot">
                 <span class="dialog-note" id="lineup-note"></span>
                 <div class="dialog-actions">
@@ -52,5 +59,40 @@
         </div>
     </div>
 </div>
+
+<dialog id="snake-map-editor" class="dialog-card" aria-labelledby="snake-map-title">
+    <div class="dialog-accent"></div>
+    <div class="dialog-body">
+        <h3 id="snake-map-title" class="dialog-title">{{ _("Custom map") }}</h3>
+        <div class="snake-map-tools">
+            <label>{{ _("Width") }} <input class="seat-select" data-map-width type="number" min="2" max="24" step="1" required></label>
+            <label>{{ _("Height") }} <input class="seat-select" data-map-height type="number" min="2" max="24" step="1" required></label>
+            <div class="seg" role="group" aria-label="{{ _('Obstacle tools') }}">
+                <button type="button" class="seg-btn" data-map-tool="draw" aria-pressed="true">{{ _("Draw obstacles") }}</button>
+                <button type="button" class="seg-btn" data-map-tool="erase" aria-pressed="false">{{ _("Erase") }}</button>
+            </div>
+            <button type="button" class="dlg-btn dlg-btn-ghost" data-map-clear>{{ _("Clear obstacles") }}</button>
+        </div>
+        <p class="dialog-note" id="snake-map-help">{{ _("Click or drag to edit symmetric obstacles. Both spawn points must stay connected.") }}</p>
+        <div class="snake-map-grid" data-map-grid role="group" aria-label="{{ _('Map grid') }}" aria-describedby="snake-map-help"></div>
+        <p class="dialog-note snake-map-error" data-map-error role="status"></p>
+        <details class="snake-map-json">
+            <summary>{{ _("Import / export JSON") }}</summary>
+            <p>{{ _("Use height, width and obstacle. Coordinates start at 1: x is row, y is column.") }}</p>
+            <textarea class="seat-select" rows="4" data-map-json aria-label="{{ _('Map JSON') }}" spellcheck="false"></textarea>
+            <div class="snake-map-tools">
+                <button type="button" class="dlg-btn dlg-btn-ghost" data-map-import>{{ _("Import JSON") }}</button>
+                <button type="button" class="dlg-btn dlg-btn-ghost" data-map-export>{{ _("Copy JSON") }}</button>
+                <span class="dialog-note" data-map-json-status role="status"></span>
+            </div>
+        </details>
+        <div class="dialog-foot">
+            <div class="dialog-actions">
+                <button type="button" class="dlg-btn dlg-btn-ghost" data-map-cancel>{{ _("Cancel") }}</button>
+                <button type="button" class="dlg-btn dlg-btn-primary" data-map-apply>{{ _("Use custom map") }}</button>
+            </div>
+        </div>
+    </div>
+</dialog>
 
 

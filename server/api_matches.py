@@ -43,6 +43,7 @@ class ContinuationChoice(BaseModel):
 
 class MatchChoice(BaseModel):
     continuation: ContinuationChoice | None = None
+    initdata: dict | None = None
     game: str
     players: list[dict] = Field(min_length=2, max_length=2)
 
@@ -54,6 +55,7 @@ def create(body: MatchChoice, request: Request, user=Depends(require_user)):
         body.players,
         user,
         continuation=body.continuation.model_dump() if body.continuation else None,
+        initdata=body.initdata,
     )
     return {"id": match_id}
 

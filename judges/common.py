@@ -34,8 +34,12 @@ def random_source(seed):
 
 
 def connected(cells, start, directions):
+    return start in cells and len(reachable_cells(cells, start, directions)) == len(cells)
+
+
+def reachable_cells(cells, start, directions):
     if start not in cells:
-        return False
+        return set()
     visited = {start}
     pending = deque([start])
     while pending:
@@ -45,7 +49,7 @@ def connected(cells, start, directions):
             if point in cells and point not in visited:
                 visited.add(point)
                 pending.append(point)
-    return len(visited) == len(cells)
+    return visited
 
 
 def scores(winner):

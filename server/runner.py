@@ -9,6 +9,8 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from threading import Condition, Event, Lock, Thread
 
+from judges.snake import validate_custom_map
+
 from .bot_queue import BotMatchQueue, MatchCapacityError
 from .bots import list_bots, selected_version
 from .execution import Execution, Executor
@@ -65,7 +67,13 @@ class Matches:
         self.scheduler = None
         self.bot_queue = BotMatchQueue(self)
 
-    def create(self, game, players, user=None, continuation=None):
+    def create(self, game, players, user=None, continuation=None, *, initdata=None):
+        initial_display = None
+        if initdata is not None:
+            definition = get_game(game)
+            if continuation is not None or definition.kind != "snake":
+                raise ValueError("Custom maps are only available for new Snake matches.")
+            initial_display = validate_custom_map(initdata, mini=definition.slug == "msnake")
         inherited = (
             load_continuation(self, game, continuation)
             if continuation is not None
@@ -81,9 +89,13 @@ class Matches:
             ):
                 raise MatchCapacityError("Too many pending matches. Please wait.")
             match_id = create_match(
-                self.db, game, players, user, unrated=inherited is not None
+                self.db, game, players, user,
+                unrated=inherited is not None or initial_display is not None,
+                initial_display=initial_display,
             )
             job = Job(match_id, user["id"] if user else None, continuation=inherited)
+            if initial_display is not None:
+                job.displays.append(initial_display)
             self.jobs[match_id] = job
             self.pool.submit(self._run, job)
         return match_id
@@ -168,7 +180,7 @@ class Matches:
                     (now(), json.dumps(raw), job.id),
                 )
             trace = job.trace = Trace(self.db, job.id)
-            judge = create_judge(game.slug)
+            judge = create_judge(game.slug, job.displays[0] if job.displays else None)
             initial = (
                 judge.initial()
                 if game.kind != "board"
@@ -197,7 +209,7 @@ class Matches:
             )
             with job.condition:
                 if game.kind != "board":
-                    job.displays.append(initial["display"])
+                    job.displays[:] = [initial["display"]]
                 job.state = snapshot(judge, game, job.state)
             requests = (
                 [[initial["content"][str(side)]] for side in range(2)]
