@@ -65,20 +65,27 @@
     <div class="dialog-body">
         <h3 id="snake-map-title" class="dialog-title">{{ _("Custom map") }}</h3>
         <div class="snake-map-tools">
-            <label>{{ _("Width") }} <input class="seat-select" data-map-width type="number" min="2" max="24" step="1" required></label>
-            <label>{{ _("Height") }} <input class="seat-select" data-map-height type="number" min="2" max="24" step="1" required></label>
+            <label data-map-dimension>{{ _("Width") }} <input class="seat-select" data-map-width type="number" min="2" max="24" step="1" required></label>
+            <label data-map-dimension>{{ _("Height") }} <input class="seat-select" data-map-height type="number" min="2" max="24" step="1" required></label>
             <div class="seg" role="group" aria-label="{{ _('Obstacle tools') }}">
                 <button type="button" class="seg-btn" data-map-tool="draw" aria-pressed="true">{{ _("Draw obstacles") }}</button>
+                <button type="button" class="seg-btn" data-map-tool="brick" aria-pressed="false" hidden>{{ _("Brick") }}</button>
+                <button type="button" class="seg-btn" data-map-tool="water" aria-pressed="false" hidden>{{ _("Water") }}</button>
+                <button type="button" class="seg-btn" data-map-tool="steel" aria-pressed="false" hidden>{{ _("Steel") }}</button>
                 <button type="button" class="seg-btn" data-map-tool="erase" aria-pressed="false">{{ _("Erase") }}</button>
             </div>
             <button type="button" class="dlg-btn dlg-btn-ghost" data-map-clear>{{ _("Clear obstacles") }}</button>
         </div>
-        <p class="dialog-note" id="snake-map-help">{{ _("Click or drag to edit symmetric obstacles. Both spawn points must stay connected.") }}</p>
+        <div class="dialog-note" id="snake-map-help">
+            <p data-map-snake-editor-help>{{ _("Click or drag to edit symmetric obstacles. Both spawn points must stay connected.") }}</p>
+            <p data-map-tank-editor-help hidden>{{ _("Click or drag to edit symmetric terrain. T marks a tank and B marks a base.") }}</p>
+        </div>
         <div class="snake-map-grid" data-map-grid role="group" aria-label="{{ _('Map grid') }}" aria-describedby="snake-map-help"></div>
         <p class="dialog-note snake-map-error" data-map-error role="status"></p>
         <details class="snake-map-json">
             <summary>{{ _("Import / export JSON") }}</summary>
-            <p>{{ _("Use height, width and obstacle. Coordinates start at 1: x is row, y is column.") }}</p>
+            <p data-map-snake-json-help>{{ _("Use height, width and obstacle. Coordinates start at 1: x is row, y is column.") }}</p>
+            <p data-map-tank-json-help hidden>{{ _("Use brickfield, waterfield and steelfield from the Tank Battle protocol.") }}</p>
             <textarea class="seat-select" rows="4" data-map-json aria-label="{{ _('Map JSON') }}" spellcheck="false"></textarea>
             <div class="snake-map-tools">
                 <button type="button" class="dlg-btn dlg-btn-ghost" data-map-import>{{ _("Import JSON") }}</button>

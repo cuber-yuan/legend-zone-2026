@@ -10,35 +10,62 @@ window.initSnakeMapEditor = function (onChange) {
     const json = control('json');
     const jsonStatus = control('json-status');
     const tools = [...dialog.querySelectorAll('[data-map-tool]')];
-    let mini, selected = null, draft, tool, cells, activeCell, pointer = null;
+    const tankTerrain = ['brick', 'water', 'steel'];
+    const tankSpawns = new Map([[2, 1], [6, 1], [74, 2], [78, 2]]);
+    const tankBases = new Map([[4, 1], [76, 2]]);
+    const tankProtected = new Map([...tankSpawns, ...tankBases]);
+    let mini, tank, selected = null, draft, tool, cells, activeCell, pointer = null;
 
     const dimensionsValid = (height, width) =>
         [height, width].every(size => Number.isInteger(size) && size >= 2 && size <= 24);
     const mirror = (index, height, width) => height * width - 1 - index;
-    const isSpawn = (index, height, width) => index === 0 || index === height * width - 1;
+    const protectedSeat = (index, height, width) => {
+        if (tank) return tankProtected.get(index);
+        if (index === 0) return 1;
+        if (index === height * width - 1) return 2;
+    };
 
-    function validatePath({height, width, blocked}) {
-        const end = height * width - 1;
-        const queue = [0], visited = new Set(queue);
-        for (let i = 0; i < queue.length; i++) {
-            const index = queue[i], column = index % width;
-            if (index === end) return true;
+    function pathError({height, width, terrain}) {
+        const end = height * width - 1, start = tank ? 2 : 0;
+        function adjacent(index) {
+            const column = index % width;
             const neighbors = [index - width, index + width];
             if (column > 0) neighbors.push(index - 1);
             if (column < width - 1) neighbors.push(index + 1);
-            for (const next of neighbors) {
-                if (next < 0 || next > end || blocked.has(next) || visited.has(next)) continue;
+            return neighbors.filter(next => next >= 0 && next <= end);
+        }
+        const queue = [start], visited = new Set(queue);
+        for (let i = 0; i < queue.length; i++) {
+            for (const next of adjacent(queue[i])) {
+                if (visited.has(next) || (tank && tankBases.has(next))) continue;
+                const kind = terrain.get(next);
+                if (kind && kind !== 'brick') continue;
                 visited.add(next);
                 queue.push(next);
             }
         }
-        return false;
+        if (tank) {
+            const tanksConnected = [...tankSpawns.keys()].every(index => visited.has(index));
+            const basesReachable = [...tankBases.keys()].every(index => adjacent(index).some(next => visited.has(next)));
+            return tanksConnected && basesReachable
+                ? '' : 'All tanks and bases need a connected route through open cells or bricks.';
+        }
+        return visited.has(end) ? '' : 'The spawn points must be connected.';
+    }
+
+    function updateCell(button, kind) {
+        button.dataset.terrain = kind ?? '';
+        button.setAttribute('aria-pressed', String(Boolean(kind)));
+        const {index} = button.dataset;
+        const position = I18n.t('Row {0}, column {1}', Math.floor(index / draft.width) + 1, index % draft.width + 1);
+        const label = {brick: 'Brick', water: 'Water', steel: 'Steel'}[kind];
+        button.setAttribute('aria-label', label ? position + ' · ' + I18n.t(label) : position);
     }
 
     function validateDraft() {
         const error = !widthInput.validity.valid || !heightInput.validity.valid
             ? 'Map dimensions must be integers from 2 to 24.'
-            : !validatePath(draft) ? 'The spawn points must be connected.' : '';
+            : pathError(draft);
         control('error').textContent = error ? I18n.t(error) : '';
         control('apply').disabled = Boolean(error);
         control('export').disabled = Boolean(error);
@@ -46,7 +73,7 @@ window.initSnakeMapEditor = function (onChange) {
     }
 
     function render() {
-        const {height, width, blocked} = draft;
+        const {height, width, terrain} = draft;
         grid.style.setProperty('--map-width', width);
         activeCell = 0;
         cells = Array.from({length: height * width}, (_, index) => {
@@ -55,15 +82,15 @@ window.initSnakeMapEditor = function (onChange) {
             button.className = 'snake-map-cell';
             button.dataset.index = index;
             button.tabIndex = index === 0 ? 0 : -1;
-            if (isSpawn(index, height, width)) {
-                const seat = index === 0 ? 1 : 2;
+            const seat = protectedSeat(index, height, width);
+            if (seat) {
+                const base = tank && tankBases.has(index);
                 button.dataset.spawn = seat;
-                button.textContent = 'P' + seat;
-                button.setAttribute('aria-label', I18n.t('Player {0} spawn', seat));
+                button.textContent = (base ? 'B' : tank ? 'T' : 'P') + seat;
+                button.setAttribute('aria-label', I18n.t(base ? 'Player {0} base' : tank ? 'Player {0} tank' : 'Player {0} spawn', seat));
                 button.setAttribute('aria-disabled', 'true');
             } else {
-                button.setAttribute('aria-label', I18n.t('Row {0}, column {1}', Math.floor(index / width) + 1, index % width + 1));
-                button.setAttribute('aria-pressed', String(blocked.has(index)));
+                updateCell(button, terrain.get(index));
             }
             return button;
         });
@@ -77,13 +104,12 @@ window.initSnakeMapEditor = function (onChange) {
     }
 
     function paint(index) {
-        const {height, width, blocked} = draft;
-        if (isSpawn(index, height, width)) return;
+        const {height, width, terrain} = draft;
+        if (protectedSeat(index, height, width)) return;
         for (const cell of [index, mirror(index, height, width)]) {
-            const drawing = tool === 'draw';
-            if (drawing) blocked.add(cell);
-            else blocked.delete(cell);
-            cells[cell].setAttribute('aria-pressed', String(drawing));
+            if (tool === 'erase') terrain.delete(cell);
+            else terrain.set(cell, tool);
+            updateCell(cells[cell], terrain.get(cell));
         }
         validateDraft();
     }
@@ -94,14 +120,14 @@ window.initSnakeMapEditor = function (onChange) {
             validateDraft();
             return;
         }
-        const kept = new Set();
-        for (const index of draft.blocked) {
+        const kept = new Map();
+        for (const [index, kind] of draft.terrain) {
             const row = Math.floor(index / draft.width), column = index % draft.width;
-            if (row < height && column < width && !isSpawn(row * width + column, height, width)) {
-                kept.add(row * width + column);
+            if (row < height && column < width && !protectedSeat(row * width + column, height, width)) {
+                kept.set(row * width + column, kind);
             }
         }
-        draft = {height, width, blocked: new Set([...kept].filter(index => kept.has(mirror(index, height, width))))};
+        draft = {height, width, terrain: new Map([...kept].filter(([index]) => kept.has(mirror(index, height, width))))};
         render();
     }
 
@@ -112,36 +138,66 @@ window.initSnakeMapEditor = function (onChange) {
         render();
     }
 
-    function mapData() {
-        const {height, width, blocked} = draft;
-        return {height, width, obstacle: [...blocked].sort((a, b) => a - b)
+    function mapData({height, width, terrain}) {
+        if (tank) {
+            const masks = Object.fromEntries(tankTerrain.map(kind => [kind + 'field', [0, 0, 0]]));
+            for (const [index, kind] of terrain) {
+                masks[kind + 'field'][Math.floor(index / 27)] |= 1 << (index % 27);
+            }
+            return masks;
+        }
+        return {height, width, obstacle: [...terrain.keys()].sort((a, b) => a - b)
             .map(index => ({x: Math.floor(index / width) + 1, y: index % width + 1}))};
     }
 
-    function readMap() {
-        let value;
-        try { value = JSON.parse(json.value); }
-        catch { throw new Error('Invalid map JSON.'); }
+    function readTankMap(value) {
+        const terrain = new Map();
+        for (const kind of tankTerrain) {
+            const masks = value?.[kind + 'field'] ?? value?.[kind];
+            if (!Array.isArray(masks) || masks.length !== 3 ||
+                !masks.every(mask => Number.isInteger(mask) && mask >= 0 && mask < (1 << 27))) {
+                throw new Error('Terrain must contain three unsigned 27-bit integers.');
+            }
+            for (let index = 0; index < 81; index++) {
+                if (!(masks[Math.floor(index / 27)] & (1 << (index % 27)))) continue;
+                if (terrain.has(index)) throw new Error('Terrain types cannot overlap.');
+                if (tankProtected.has(index)) throw new Error('Terrain cannot cover a tank or base.');
+                terrain.set(index, kind);
+            }
+        }
+        return {height: 9, width: 9, terrain};
+    }
+
+    function readSnakeMap(value) {
         const {height, width, obstacle} = value ?? {};
         if (!dimensionsValid(height, width)) throw new Error('Map dimensions must be integers from 2 to 24.');
         if (mini && (height !== 10 || width !== 11)) throw new Error('Mini Snake requires 10 rows and 11 columns.');
         if (!Array.isArray(obstacle)) throw new Error('Invalid obstacle list.');
-        const blocked = new Set();
+        const terrain = new Map();
         for (const point of obstacle) {
             const {x, y} = point ?? {};
             if (!Number.isInteger(x) || !Number.isInteger(y) || x < 1 || x > height || y < 1 || y > width) {
                 throw new Error('Obstacle outside the board.');
             }
             const index = (x - 1) * width + y - 1;
-            if (isSpawn(index, height, width)) throw new Error('An obstacle cannot cover a spawn point.');
-            if (blocked.has(index)) throw new Error('Obstacle coordinates must be unique.');
-            blocked.add(index);
+            if (protectedSeat(index, height, width)) throw new Error('An obstacle cannot cover a spawn point.');
+            if (terrain.has(index)) throw new Error('Obstacle coordinates must be unique.');
+            terrain.set(index, 'draw');
         }
-        if ([...blocked].some(index => !blocked.has(mirror(index, height, width)))) {
+        return {height, width, terrain};
+    }
+
+    function readMap() {
+        let value;
+        try { value = JSON.parse(json.value); }
+        catch { throw new Error('Invalid map JSON.'); }
+        const map = tank ? readTankMap(value) : readSnakeMap(value);
+        const {height, width, terrain} = map;
+        if ([...terrain].some(([index, kind]) => terrain.get(mirror(index, height, width)) !== kind)) {
             throw new Error('Obstacles must be symmetric about the center.');
         }
-        const map = {height, width, blocked};
-        if (!validatePath(map)) throw new Error('The spawn points must be connected.');
+        const error = pathError(map);
+        if (error) throw new Error(error);
         return map;
     }
 
@@ -154,20 +210,29 @@ window.initSnakeMapEditor = function (onChange) {
     }
 
     edit.addEventListener('click', () => {
-        widthInput.disabled = heightInput.disabled = mini;
-        const {height, width, obstacle} = selected ?? {height: 10, width: mini ? 11 : 13, obstacle: []};
-        setDraft({height, width, blocked: new Set(obstacle.map(({x, y}) => (x - 1) * width + y - 1))});
+        widthInput.disabled = heightInput.disabled = mini || tank;
+        for (const label of dialog.querySelectorAll('[data-map-dimension]')) label.hidden = mini || tank;
+        for (const button of tools) {
+            const kind = button.dataset.mapTool;
+            button.hidden = kind !== 'erase' && (tank ? kind === 'draw' : kind !== 'draw');
+        }
+        control('snake-editor-help').hidden = control('snake-json-help').hidden = tank;
+        control('tank-editor-help').hidden = control('tank-json-help').hidden = !tank;
+        control('clear').textContent = I18n.t(tank ? 'Clear terrain' : 'Clear obstacles');
+        setDraft(selected
+            ? {...selected, terrain: new Map(selected.terrain)}
+            : {height: tank ? 9 : 10, width: tank ? 9 : mini ? 11 : 13, terrain: new Map()});
         json.value = '';
         jsonStatus.textContent = '';
         json.closest('details').open = false;
-        setTool('draw');
+        setTool(tank ? 'brick' : 'draw');
         dialog.showModal();
     });
     random.addEventListener('click', () => { selectMap(null); edit.focus(); });
     control('cancel').addEventListener('click', () => dialog.close());
     control('apply').addEventListener('click', () => {
         if (!validateDraft()) return;
-        selectMap(mapData());
+        selectMap(draft);
         dialog.close();
     });
     dialog.addEventListener('close', () => edit.focus());
@@ -176,7 +241,7 @@ window.initSnakeMapEditor = function (onChange) {
         input.addEventListener('change', syncSize);
     }
     for (const button of tools) button.addEventListener('click', () => setTool(button.dataset.mapTool));
-    control('clear').addEventListener('click', () => { draft.blocked.clear(); render(); });
+    control('clear').addEventListener('click', () => { draft.terrain.clear(); render(); });
 
     grid.addEventListener('click', event => {
         if (event.target.matches('.snake-map-cell')) paint(Number(event.target.dataset.index));
@@ -225,7 +290,7 @@ window.initSnakeMapEditor = function (onChange) {
     });
     control('export').addEventListener('click', async () => {
         if (!validateDraft()) return;
-        json.value = JSON.stringify(mapData(), null, 2);
+        json.value = JSON.stringify(mapData(draft), null, 2);
         try {
             await navigator.clipboard.writeText(json.value);
             jsonStatus.textContent = I18n.t('Copied!');
@@ -239,10 +304,11 @@ window.initSnakeMapEditor = function (onChange) {
     return {
         reset(game) {
             mini = game === 'msnake';
-            setting.hidden = game !== 'snake' && !mini;
+            tank = game === 'tank';
+            setting.hidden = game !== 'snake' && !mini && !tank;
             selectMap(null, false);
         },
-        get map() { return selected; },
+        get map() { return selected && mapData(selected); },
         get open() { return dialog.open; },
     };
 };

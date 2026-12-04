@@ -13,6 +13,7 @@ from .common import (
     integer,
     protocol_int,
     random_source,
+    reachable_cells,
     records,
     scores,
 )
@@ -22,6 +23,42 @@ TANKS = ((8, 16), (32, 64))
 DIRECTIONS = ((0, -1), (1, 0), (0, 1), (-1, 0))
 SPAWNS = (((2, 0), (6, 0)), ((6, 8), (2, 8)))
 BASES = ((4, 0), (4, 8))
+TERRAIN_FIELDS = ("brickfield", "waterfield", "steelfield")
+
+
+def validate_custom_map(data):
+    masks = {}
+    terrain = {}
+    for key in TERRAIN_FIELDS:
+        values = data.get(key)
+        if not isinstance(values, list) or len(values) != 3 or any(
+            not integer(mask) or not 0 <= mask < (1 << 27) for mask in values
+        ):
+            raise ValueError("Terrain must contain three unsigned 27-bit integers.")
+        masks[key] = values.copy()
+        for y in range(9):
+            for x in range(9):
+                if not values[y // 3] & (1 << ((y % 3) * 9 + x)):
+                    continue
+                if (x, y) in terrain:
+                    raise ValueError("Terrain types cannot overlap.")
+                terrain[x, y] = key
+    protected = set(BASES + SPAWNS[0] + SPAWNS[1])
+    if protected & terrain.keys():
+        raise ValueError("Terrain cannot cover a tank or base.")
+    if any(terrain.get((8 - x, 8 - y)) != key for (x, y), key in terrain.items()):
+        raise ValueError("Obstacles must be symmetric about the center.")
+    accessible = {
+        (x, y) for y in range(9) for x in range(9)
+        if terrain.get((x, y)) not in ("waterfield", "steelfield")
+    } - set(BASES)
+    tanks = SPAWNS[0] + SPAWNS[1]
+    reachable = reachable_cells(accessible, tanks[0], DIRECTIONS)
+    if not set(tanks) <= reachable or not all(
+        any((x + dx, y + dy) in reachable for dx, dy in DIRECTIONS) for x, y in BASES
+    ):
+        raise ValueError("All tanks and bases need a connected route through open cells or bricks.")
+    return masks
 
 
 def encode(cells, kind):

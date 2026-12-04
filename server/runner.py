@@ -9,7 +9,8 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from threading import Condition, Event, Lock, Thread
 
-from judges.snake import validate_custom_map
+from judges.snake import validate_custom_map as validate_snake_map
+from judges.tank import validate_custom_map as validate_tank_map
 
 from .bot_queue import BotMatchQueue, MatchCapacityError
 from .bots import list_bots, selected_version
@@ -40,6 +41,7 @@ class Job:
     trace: object = None
     error: str | None = None
     continuation: dict | None = None
+    custom_map: dict | None = None
     step_timeout: float = 1
 
     def view(self):
@@ -69,11 +71,17 @@ class Matches:
 
     def create(self, game, players, user=None, continuation=None, *, initdata=None):
         initial_display = None
+        custom_map = None
         if initdata is not None:
             definition = get_game(game)
-            if continuation is not None or definition.kind != "snake":
-                raise ValueError("Custom maps are only available for new Snake matches.")
-            initial_display = validate_custom_map(initdata, mini=definition.slug == "msnake")
+            if continuation is not None or definition.kind not in ("snake", "tank"):
+                raise ValueError("Custom maps are only available for new Snake or Tank Battle matches.")
+            if definition.kind == "tank":
+                custom_map = validate_tank_map(initdata)
+                initial_display = {key.removesuffix("field"): value for key, value in custom_map.items()}
+            else:
+                initial_display = validate_snake_map(initdata, mini=definition.slug == "msnake")
+                custom_map = initial_display
         inherited = (
             load_continuation(self, game, continuation)
             if continuation is not None
@@ -93,7 +101,7 @@ class Matches:
                 unrated=inherited is not None or initial_display is not None,
                 initial_display=initial_display,
             )
-            job = Job(match_id, user["id"] if user else None, continuation=inherited)
+            job = Job(match_id, user["id"] if user else None, continuation=inherited, custom_map=custom_map)
             if initial_display is not None:
                 job.displays.append(initial_display)
             self.jobs[match_id] = job
@@ -180,7 +188,7 @@ class Matches:
                     (now(), json.dumps(raw), job.id),
                 )
             trace = job.trace = Trace(self.db, job.id)
-            judge = create_judge(game.slug, job.displays[0] if job.displays else None)
+            judge = create_judge(game.slug, job.custom_map)
             initial = (
                 judge.initial()
                 if game.kind != "board"
