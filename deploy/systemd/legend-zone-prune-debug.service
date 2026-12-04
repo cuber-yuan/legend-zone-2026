@@ -1,0 +1,14 @@
+[Unit]
+Description=Remove old Legend Zone match Debug data
+StartLimitIntervalSec=30min
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=legend-zone
+Group=legend-zone
+WorkingDirectory=/opt/legend-zone-2026
+ExecStart=/opt/legend-zone-2026/.venv/bin/python -m server.cli prune-debug --data /var/lib/legend-zone --days 30
+Nice=10
+Restart=on-failure
+RestartSec=5min

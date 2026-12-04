@@ -177,6 +177,7 @@ class BotMatchQueue:
                 ).fetchall()
             yield {"type": "match", "match_id": match_id,
                    "players": [dict(player) for player in players],
+                   "debug_available": bool(events),
                    "debug": dict(session) if session else None}
             for event in events:
                 payload = json.loads(event["payload"])

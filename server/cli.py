@@ -6,11 +6,13 @@ import secrets
 import sqlite3
 from getpass import getpass
 from pathlib import Path
+from time import monotonic
 
 from werkzeug.security import generate_password_hash
 
 from .config import ROOT
 from .database import Database, initialize
+from .debug_retention import prune_debug
 from .util import now
 
 
@@ -102,6 +104,19 @@ def recover(args):
         lock.release()
 
 
+def debug_cleanup(args):
+    if not 1 <= args.days <= 36500:
+        raise ValueError("Debug retention must be between 1 and 36500 days.")
+    start = monotonic()
+    db = Database(data_path(args.data) / "legend_zone.db")
+    cutoff, sessions, events = prune_debug(db, args.days, dry_run=args.dry_run)
+    action = "Would delete" if args.dry_run else "Deleted"
+    print(
+        f"{action} {sessions} Debug sessions and {events} events "
+        f"for matches finished before {cutoff} in {monotonic() - start:.2f}s."
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description="Legend Zone maintenance")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -118,6 +133,11 @@ def main():
     command = commands.add_parser("recover")
     command.add_argument("--data")
     command.set_defaults(run=recover)
+    command = commands.add_parser("prune-debug")
+    command.add_argument("--data")
+    command.add_argument("--days", type=int, default=30)
+    command.add_argument("--dry-run", action="store_true")
+    command.set_defaults(run=debug_cleanup)
     command = commands.add_parser("serve")
     command.add_argument("--host", default="127.0.0.1")
     command.add_argument("--port", type=int, default=8000)

@@ -1,0 +1,9 @@
+[Unit]
+Description=Clean up Legend Zone Debug data daily
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target
