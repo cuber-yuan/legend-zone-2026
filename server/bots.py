@@ -12,7 +12,21 @@ from werkzeug.utils import secure_filename
 
 from .games import get_game
 
-ENTRIES = {"python3": ("__main__.py", "main.py"), "cpp": ("main.cpp", "main.cc")}
+ENTRIES = {
+    "python3": ("__main__.py", "main.py"),
+    "cpp": ("main.cpp", "main.cc"),
+    "rust": ("main.rs",),
+}
+EXTENSIONS = {
+    "python3": (".py",),
+    "cpp": (".cpp", ".cc"),
+    "rust": (".rs",),
+}
+DEFAULT_EXTENSIONS = {
+    "python3": ".py",
+    "cpp": ".cpp",
+    "rust": ".rs",
+}
 LATEST = """SELECT b.id,b.user_id,b.bot_name,b.game,b.language,b.is_private,b.created_at,
  u.username AS owner,v.id AS version_id,v.version_number,v.description,
  (SELECT v1.description FROM bot_versions v1 WHERE v1.bot_id=b.id ORDER BY v1.version_number ASC LIMIT 1) AS bot_description,
@@ -74,9 +88,7 @@ def package_path(settings, version):
 
 def entry_file(directory, language):
     if directory.is_file():
-        if directory.suffix not in (
-            (".py",) if language == "python3" else (".cpp", ".cc")
-        ):
+        if directory.suffix not in EXTENSIONS[language]:
             raise ValueError("Unsupported entry file.")
         return directory
     for name in ENTRIES[language]:
@@ -142,10 +154,8 @@ def store_package(directory, language, source, filename, raw, limit):
             raise ValueError("Invalid ZIP file.") from exc
     else:
         work = directory
-        extension = ".py" if language == "python3" else ".cpp"
-        if raw is not None and Path(filename).suffix.lower() not in (
-            (".py",) if language == "python3" else (".cpp", ".cc")
-        ):
+        extension = DEFAULT_EXTENSIONS[language]
+        if raw is not None and Path(filename).suffix.lower() not in EXTENSIONS[language]:
             raise ValueError("The file extension does not match the bot language.")
         content = raw if raw is not None else source.encode("utf-8")
         if not content or len(content) > limit:

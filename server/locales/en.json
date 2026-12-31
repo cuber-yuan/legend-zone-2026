@@ -778,6 +778,7 @@
   "Process exited with a non-zero code.": "Process exited with a non-zero code.",
   "Output must be one JSON object.": "Output must be one JSON object.",
   "C++ compilation failed.": "C++ compilation failed.",
+  "Rust compilation failed.": "Rust compilation failed.",
   "Unable to run the bot process.": "Unable to run the bot process.",
   "The name already exists or the change conflicts with retained data.": "The name already exists or the change conflicts with retained data.",
   "Database temporarily unavailable.": "Database temporarily unavailable.",

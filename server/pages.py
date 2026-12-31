@@ -276,12 +276,14 @@ async def form_upload(request, user, bot_id=None):
             else None
         )
         language = str(form.get("language", "python3"))
-        if (
-            not bot_id
-            and filename
-            and filename.lower().endswith((".py", ".cpp", ".cc"))
-        ):
-            language = "python3" if filename.lower().endswith(".py") else "cpp"
+        if not bot_id and filename:
+            lower = filename.lower()
+            if lower.endswith(".py"):
+                language = "python3"
+            elif lower.endswith((".cpp", ".cc")):
+                language = "cpp"
+            elif lower.endswith(".rs"):
+                language = "rust"
         value = bots.save_version(
             request.app.state.db,
             request.app.state.settings,

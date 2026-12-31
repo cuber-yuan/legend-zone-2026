@@ -778,6 +778,7 @@
   "Process exited with a non-zero code.": "进程以非零退出码结束。",
   "Output must be one JSON object.": "输出必须是一个 JSON 对象。",
   "C++ compilation failed.": "C++ 编译失败。",
+  "Rust compilation failed.": "Rust 编译失败。",
   "Unable to run the bot process.": "无法运行 Bot 进程。",
   "The name already exists or the change conflicts with retained data.": "名称已存在，或此修改与保留的数据冲突。",
   "Database temporarily unavailable.": "数据库暂时不可用。",

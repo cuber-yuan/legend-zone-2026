@@ -16,7 +16,7 @@ CREATE TABLE bots (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
     bot_name TEXT NOT NULL,
     game TEXT NOT NULL,
-    language TEXT NOT NULL DEFAULT 'cpp' CHECK (language IN ('python3','cpp')),
+    language TEXT NOT NULL DEFAULT 'cpp' CHECK (language IN ('python3','cpp','rust')),
     is_private INTEGER NOT NULL DEFAULT 0 CHECK (is_private IN (0,1)),
     created_at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
     UNIQUE (bot_name, game)
@@ -179,12 +179,12 @@ WHEN EXISTS (SELECT 1 FROM match_debug_sessions WHERE match_id=OLD.id)
 BEGIN SELECT RAISE(ABORT, 'Match still has retained debug history'); END;
 
 CREATE TRIGGER validate_bots_insert BEFORE INSERT ON bots
-WHEN NEW.language NOT IN ('python3','cpp') OR NEW.is_private NOT IN (0,1)
+WHEN NEW.language NOT IN ('python3','cpp','rust') OR NEW.is_private NOT IN (0,1)
   OR NOT EXISTS (SELECT 1 FROM users WHERE id=NEW.user_id)
 BEGIN SELECT RAISE(ABORT, 'Invalid bot metadata or owner'); END;
 
 CREATE TRIGGER validate_bots_update BEFORE UPDATE ON bots
-WHEN NEW.language NOT IN ('python3','cpp') OR NEW.is_private NOT IN (0,1)
+WHEN NEW.language NOT IN ('python3','cpp','rust') OR NEW.is_private NOT IN (0,1)
   OR NOT EXISTS (SELECT 1 FROM users WHERE id=NEW.user_id)
 BEGIN SELECT RAISE(ABORT, 'Invalid bot metadata or owner'); END;
 

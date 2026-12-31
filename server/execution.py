@@ -55,6 +55,8 @@ class Executor:
             "COMSPEC",
             "PATHEXT",
             "LD_LIBRARY_PATH",
+            "RUSTUP_HOME",
+            "CARGO_HOME",
         )
         return {key: os.environ[key] for key in keep if key in os.environ} | {
             "PYTHONIOENCODING": "utf-8",
@@ -149,7 +151,7 @@ class Executor:
             ]
         return result
 
-    def _compile(self, directory, entry):
+    def _compile(self, directory, entry, language="cpp"):
         digest = hashlib.sha256()
         base = directory if directory.is_dir() else directory.parent
         for path in sorted(base.rglob("*")):
@@ -160,25 +162,28 @@ class Executor:
             ):
                 digest.update(path.relative_to(base).as_posix().encode())
                 digest.update(path.read_bytes())
-        # Imported shared headers are runtime bot dependencies, never judge code.
         includes = self.settings.data_dir / "bot-include"
-        if includes.exists():
-            for path in sorted(includes.rglob("*")):
-                if path.is_file():
-                    digest.update(path.read_bytes())
-        digest.update(b"cpp17-O2-v1")
+        if language == "cpp":
+            # Imported shared headers are runtime bot dependencies, never judge code.
+            if includes.exists():
+                for path in sorted(includes.rglob("*")):
+                    if path.is_file():
+                        digest.update(path.read_bytes())
+            digest.update(b"cpp17-O2-v1")
+        else:
+            digest.update(b"rust-2021-O-v1")
         binary = (
             self.settings.data_dir
             / "cache"
-            / "cpp"
+            / language
             / digest.hexdigest()
             / ("bot.exe" if os.name == "nt" else "bot")
         )
         with self.compile_lock:
             if not binary.is_file():
                 binary.parent.mkdir(parents=True, exist_ok=True)
-                result = self._run(
-                    [
+                if language == "cpp":
+                    command = [
                         os.environ.get("CXX", "g++"),
                         "-std=c++17",
                         "-O2",
@@ -189,14 +194,22 @@ class Executor:
                         str(includes),
                         "-o",
                         str(binary),
-                    ],
-                    base,
-                    "",
-                    60,
-                )
+                    ]
+                    failure = "C++ compilation failed."
+                else:
+                    command = [
+                        os.environ.get("RUSTC", "rustc"),
+                        "--edition=2021",
+                        "-O",
+                        str(entry),
+                        "-o",
+                        str(binary),
+                    ]
+                    failure = "Rust compilation failed."
+                result = self._run(command, base, "", 60)
                 if result.status != "success":
                     result.status = "compile_error"
-                    result.diagnostic = "C++ compilation failed."
+                    result.diagnostic = failure
                     return None, result
         return binary, None
 
@@ -206,8 +219,8 @@ class Executor:
             directory = package_path(self.settings, version)
             entry = entry_file(directory, version["language"])
             command = [sys.executable, str(entry)]
-            if version["language"] == "cpp":
-                binary, error = self._compile(directory, entry)
+            if version["language"] in ("cpp", "rust"):
+                binary, error = self._compile(directory, entry, version["language"])
                 if error:
                     error.input = text
                     return error
