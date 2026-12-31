@@ -26,7 +26,7 @@
 .matches-filters > .matches-full { grid-column: 1 / -1; }
 .matches-advanced summary { width: fit-content; cursor: pointer; color: #64748b; font-size: .8rem; }
 .matches-advanced summary:hover { color: #1d4ed8; }
-.matches-advanced summary:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.matches-advanced summary:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; }
 .matches-advanced-fields { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65rem .75rem; margin-top: .65rem; }
 .matches-selected { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
 .matches-selected:empty { display: none; }
@@ -38,10 +38,11 @@
 .matches-options button:hover { background: #eff6ff; }
 .matches-options p { padding: .65rem; font-size: .75rem; color: #64748b; }
 .matches-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.matches-button { padding: .45rem .75rem; border: 1px solid #bfdbfe; border-radius: .5rem; background: #eff6ff; color: #1d4ed8; font-size: .8rem; white-space: nowrap; }
-.matches-button:hover:enabled { background: #dbeafe; }
-.matches-button.primary { color: #fff; background: #2563eb; border-color: #2563eb; }
-.matches-button.primary:hover:enabled { background: #1d4ed8; }
+.matches-button { padding: .45rem .75rem; border: 1px solid var(--lz-primary-soft-border); border-radius: var(--lz-radius-control); background: var(--lz-primary-soft); color: var(--lz-primary-hover); font-size: .8rem; font-weight: 500; white-space: nowrap; transition: background 0.15s, border-color 0.15s, filter 0.15s, box-shadow 0.15s; }
+.matches-button:hover:enabled { background: var(--lz-primary-soft-hover); border-color: #93c5fd; }
+.matches-button.primary { color: #fff; background: var(--lz-primary-bg); border-color: var(--lz-primary); font-weight: 600; box-shadow: var(--lz-primary-shadow); }
+.matches-button.primary:hover:enabled { filter: brightness(0.96); box-shadow: var(--lz-primary-shadow-hover); }
+.matches-button:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; }
 .matches-button:disabled { opacity: .45; cursor: default; }
 .matches-browser button:focus-visible, .matches-field input:focus-visible, .matches-field select:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 .matches-results-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.5rem; font-size: .8rem; color: #64748b; }

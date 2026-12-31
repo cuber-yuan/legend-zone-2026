@@ -60,11 +60,11 @@
   .dlg-btn-ghost { background: #fff; border-color: #e5e7eb; color: #4b5563; }
   .dlg-btn-ghost:hover:not(:disabled) { background: #f9fafb; border-color: #d1d5db; }
   .dlg-btn-primary {
-    background: linear-gradient(180deg, #3b82f6, #2563eb); color: #fff;
-    border-color: #2563eb;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
+    background: var(--lz-primary-bg); color: #fff;
+    border-color: var(--lz-primary);
+    box-shadow: var(--lz-primary-shadow);
   }
-  .dlg-btn-primary:hover:not(:disabled) { filter: brightness(0.96); box-shadow: 0 3px 9px rgba(37, 99, 235, 0.18); }
+  .dlg-btn-primary:hover:not(:disabled) { filter: brightness(0.96); box-shadow: var(--lz-primary-shadow-hover); }
   /* A beam of light crossing the one button that invites you to start a match.
      Scoped to the id so the dialog's own primary buttons stay calm. */
   #btn-create-table { position: relative; overflow: hidden; }
@@ -82,7 +82,7 @@
   /* Once it has been clicked the invitation has landed; the beam parks off-edge. */
   #btn-create-table.no-shine::after { animation: none; }
   .dlg-btn-primary:focus-visible, .dlg-btn-ghost:focus-visible, .game-card:focus-visible,
-  .seg-btn:focus-visible, .seat-select:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .seg-btn:focus-visible, .seat-select:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; }
 
   .dialog-head { margin-top: 1rem; }
   .dialog-label {
@@ -128,7 +128,7 @@
   .seg-btn[aria-checked="true"] { background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2); }
   .seg-btn.seg-bot[aria-checked="true"] { color: #0f766e; }
   .seg-btn.seg-human[aria-checked="true"] { color: #7e22ce; }
-  .seg-btn:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .seg-btn:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; }
   .seat-select {
     width: 100%; padding: 0.4rem 0.6rem; font-size: 0.85rem;
     border: 1px solid #d1d5db; border-radius: 0.5rem; background: #fff; color: #111827;
@@ -152,7 +152,7 @@
   .seat-version summary::after { content: ''; width: 0.35rem; height: 0.35rem; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); margin: -0.2rem 0.1rem 0 0; }
   .seat-version[open] summary::after { transform: rotate(225deg); margin-top: 0.2rem; }
   .seat-version summary:hover { color: #115e59; }
-  .seat-version summary:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; border-radius: 0.3rem; }
+  .seat-version summary:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; border-radius: 0.3rem; }
   .version-options { position: absolute; right: 0; top: calc(100% + 0.25rem); width: 10rem; max-height: 12rem; overflow-y: auto; padding: 0.25rem; border: 1px solid #d1d5db; border-radius: 0.5rem; background: #fff; z-index: 2; box-shadow: 0 4px 12px rgb(15 23 42 / 0.1); }
   .version-option { display: block; width: 100%; padding: 0.5rem 0.6rem; border-radius: 0.3rem; text-align: left; font-size: 0.8rem; color: #475569; }
   .version-option:hover, .version-option[aria-pressed="true"] { background: #f0fdfa; color: #0f766e; }

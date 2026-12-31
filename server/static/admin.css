@@ -8,8 +8,8 @@
 .danger-form h2 { padding: 0 1.5rem .75rem; font-size: 1rem; font-weight: 600; color: #b91c1c; }
 .danger-form .db-field, .danger-form .db-field:first-child { flex: 1 1 14rem; max-width: 24rem; }
 .danger-form .db-status:empty { display: none; }
-.danger-form .danger-button { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
-.danger-form .danger-button:hover:enabled { background: #fee2e2; border-color: #fca5a5; }
+.danger-form .danger-button { color: var(--lz-danger); background: var(--lz-danger-soft); border-color: var(--lz-danger-border); }
+.danger-form .danger-button:hover:enabled { background: var(--lz-danger-soft-hover); border-color: var(--lz-danger-border-hover); }
 .db-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; padding: 1.25rem 1.5rem .75rem; }
 .db-field { display: flex; flex-direction: column; gap: .35rem; color: #64748b; font-size: .75rem; min-width: 0; }
 .db-field:first-child { flex: 1; max-width: 24rem; }
@@ -26,7 +26,7 @@
 .game-ladder-toggle input:checked { background: #3b82f6; }
 .game-ladder-toggle input:checked::after { transform: translateX(.8rem); }
 .game-ladder-toggle input:disabled { opacity: .45; cursor: default; }
-.game-ladder-toggle input:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.game-ladder-toggle input:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; }
 .game-time-limits p { margin-top: .65rem; font-size: .75rem; line-height: 1.5; color: #64748b; }
 #bot-queue-form .db-field:first-child { flex: 1 1 20rem; }
 #bot-queue-form .db-field:has(#queue-opponent-id) { flex: 1 1 20rem; max-width: 24rem; }
@@ -34,11 +34,11 @@
 #queue-status:empty { display: none; }
 #bot-queue-panel .db-table { min-width: 40rem; }
 .queue-detail { display: block; color: #64748b; margin-top: .3rem; overflow-wrap: anywhere; }
-.db-field select, .db-field input { border: 1px solid #cbd5e1; border-radius: .5rem; background: white; color: #334155; padding: .5rem; height: 2.4rem; font-size: .875rem; max-width: 100%; min-width: 0; }
-.db-button { border: 1px solid #bfdbfe; border-radius: .5rem; background: #eff6ff; color: #1d4ed8; padding: .5rem .75rem; font-size: .8rem; line-height: 1.35rem; }
-.db-button:hover:enabled { background: #dbeafe; border-color: #93c5fd; }
+.db-field select, .db-field input { border: 1px solid var(--lz-border-strong); border-radius: var(--lz-radius-control); background: var(--lz-surface); color: #334155; padding: .5rem; height: 2.4rem; font-size: .875rem; max-width: 100%; min-width: 0; }
+.db-button { border: 1px solid var(--lz-primary-soft-border); border-radius: var(--lz-radius-control); background: var(--lz-primary-soft); color: var(--lz-primary-hover); padding: .5rem .75rem; font-size: .8rem; font-weight: 500; line-height: 1.35rem; }
+.db-button:hover:enabled { background: var(--lz-primary-soft-hover); border-color: #93c5fd; }
 .db-button:disabled { opacity: .45; cursor: default; }
-.db-button:focus-visible, .admin-tab:focus-visible, .db-field select:focus-visible, .db-field input:focus-visible, .db-grid:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.db-button:focus-visible, .admin-tab:focus-visible, .db-field select:focus-visible, .db-field input:focus-visible, .db-grid:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; }
 .db-note { padding: 0 1.5rem .9rem; font-size: .75rem; line-height: 1.5; color: #64748b; }
 .db-status { padding: 2rem 1.5rem; color: #64748b; font-size: .875rem; text-align: center; }
 .db-status[data-error="true"] { color: #b91c1c; }
@@ -66,4 +66,4 @@
 
 .queue-bot-selection { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: .3rem; }
 .queue-bot-selection select { background: transparent; border: 0; border-bottom: 1px solid #cbd5e1; color: #334155; font-size: .75rem; padding: .15rem; max-width: 100%; }
-.queue-bot-selection select:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.queue-bot-selection select:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; }

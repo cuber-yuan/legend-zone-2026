@@ -3,14 +3,9 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='bot-rating.css') }}">
-{% set totals = namespace(bots=0) %}
-{% for bot_list in ratings.values() %}
-  {% set totals.bots = totals.bots + bot_list|length %}
-{% endfor %}
 
 <style>
   .rating-page { --rank-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  .rating-meta { font-family: var(--rank-mono); font-size: 0.7rem; letter-spacing: 0.06em; }
   .rating-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .rating-nav a {
     display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.8rem;
@@ -21,9 +16,9 @@
   .rating-nav-count { font-family: var(--rank-mono); font-size: 0.65rem; color: #94a3b8; }
   .rating-card { scroll-margin-top: 1.5rem; }
   .rating-count {
-    padding: 0.2rem 0.5rem; border: 1px solid #e2e8f0; border-radius: 999px;
+    padding: 0.2rem 0.5rem; border: 1px solid var(--lz-border); border-radius: 999px;
     background: #f1f5f9; color: #475569; font-family: var(--rank-mono);
-    font-size: 0.62rem; letter-spacing: 0.08em; white-space: nowrap;
+    font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; white-space: nowrap;
   }
   .rating-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
   .rating-table th { padding: 0.6rem 1rem; border-bottom: 1px solid #e2e8f0; font-size: 0.8rem; font-weight: 500; }
@@ -61,7 +56,7 @@
   .rating-chip svg { width: 0.875rem; height: 0.875rem; flex: none; opacity: 0.8; }
   .rating-version { flex: none; color: #0f766e; font-size: 0.7rem; white-space: nowrap; }
   .rating-mobile-owner { display: none; }
-  .rating-nav a:focus-visible, .rating-chip:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+  .rating-nav a:focus-visible, .rating-chip:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; }
   @media (max-width: 639px) {
     .rating-table th, .rating-table td { padding-left: 0.5rem; padding-right: 0.5rem; }
     .rating-rank-column { width: 3rem; }
@@ -89,16 +84,6 @@
 {%- endmacro %}
 
 <div class="rating-page max-w-screen-lg mx-auto mt-8 space-y-8">
-  <header class="bg-gradient-to-r from-blue-600 to-blue-400 text-white p-6 sm:p-8 rounded-lg shadow-lg">
-    <div class="rating-meta uppercase text-blue-100 mb-3">{{ _("The leaderboard") }}</div>
-    <h1 class="text-3xl sm:text-4xl font-bold mb-3">{{ _("Bot Rankings") }}</h1>
-    <!-- <p class="text-sm sm:text-base text-blue-50">See which bots lead the arena. Every game has its own Elo ranking.</p> -->
-    <div class="rating-meta flex flex-wrap gap-x-5 gap-y-2 mt-5 text-blue-100">
-      <span><strong class="text-white">{{ ratings|length }}</strong> {{ _("games") }}</span>
-      <span><strong class="text-white">{{ totals.bots }}</strong> {{ _("bots") }}</span>
-    </div>
-  </header>
-
   {% if ratings %}
   <nav class="rating-nav" aria-label="{{ _("Jump to a game ranking") }}">
     {% for game, bot_list in ratings.items() %}

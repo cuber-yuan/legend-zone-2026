@@ -13,6 +13,32 @@
     <script>window.PlatformUser = {{ current_user.public | tojson }};</script>
     <script src="/static/platform-client.js"></script>
     <style>
+        :root {
+            --lz-border: #e2e8f0;
+            --lz-border-strong: #cbd5e1;
+            --lz-surface: #fff;
+            --lz-surface-muted: #f8fafc;
+            --lz-text: #172b47;
+            --lz-text-muted: #64748b;
+            --lz-primary: #2563eb;
+            --lz-primary-hover: #1d4ed8;
+            --lz-primary-bg: linear-gradient(180deg, #3b82f6, #2563eb);
+            --lz-primary-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
+            --lz-primary-shadow-hover: 0 3px 9px rgba(37, 99, 235, 0.18);
+            --lz-primary-soft: #eff6ff;
+            --lz-primary-soft-hover: #dbeafe;
+            --lz-primary-soft-border: #bfdbfe;
+            --lz-danger: #b91c1c;
+            --lz-danger-soft: #fef2f2;
+            --lz-danger-soft-hover: #fee2e2;
+            --lz-danger-border: #fecaca;
+            --lz-danger-border-hover: #fca5a5;
+            --lz-radius-control: 0.5rem;
+            --lz-radius-card: 0.75rem;
+            --lz-focus-outline: 2px solid #2563eb;
+            --lz-focus-ring: 0 0 0 3px #dbeafe;
+        }
+
         body {
             min-height: 100vh;
             display: flex;

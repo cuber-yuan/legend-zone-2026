@@ -19,8 +19,8 @@
   .games-page { --games-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .games-meta { font-family: var(--games-mono); font-size: 0.65rem; letter-spacing: 0.08em; }
   .games-count {
-    font-family: var(--games-mono); font-size: 0.62rem; letter-spacing: 0.08em;
-    padding: 0.2rem 0.5rem; border: 1px solid #e2e8f0; border-radius: 999px;
+    font-family: var(--games-mono); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em;
+    padding: 0.2rem 0.5rem; border: 1px solid var(--lz-border); border-radius: 999px;
     background: #f1f5f9; color: #475569; white-space: nowrap;
   }
   .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -30,7 +30,7 @@
     transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
   }
   .catalog-card:hover { background: #fff; border-color: #93c5fd; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07); }
-  .catalog-card:focus-visible, .games-create:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+  .catalog-card:focus-visible, .games-create:focus-visible { outline: var(--lz-focus-outline); outline-offset: 2px; }
   .catalog-card-head { display: flex; align-items: center; gap: 0.9rem; }
   .catalog-icon {
     display: grid; place-items: center; flex: none; width: 3rem; height: 3rem;
@@ -39,11 +39,7 @@
   .catalog-icon svg { width: 1.75rem; height: 1.75rem; }
   .catalog-card[data-tone="teal"] .catalog-icon { border-color: #99f6e4; background: #f0fdfa; color: #0f766e; }
   .catalog-card[data-tone="purple"] .catalog-icon { border-color: #e9d5ff; background: #faf5ff; color: #7e22ce; }
-  .catalog-description { color: #64748b; font-size: 0.875rem; line-height: 1.65; margin: 1rem 0 1.25rem; }
-  .catalog-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; }
-  .catalog-tag { padding: 0.2rem 0.55rem; border-radius: 999px; background: #e2e8f0; color: #475569; font-size: 0.65rem; font-weight: 600; }
-  .catalog-open { display: inline-flex; align-items: center; gap: 0.4rem; color: #2563eb; font-size: 0.8rem; font-weight: 600; }
-  .catalog-open svg { width: 1rem; height: 1rem; }
+  .catalog-description { color: #64748b; font-size: 0.875rem; line-height: 1.65; margin: 0.9rem 0 0; }
   .games-create {
     display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.9rem;
     border: 1px solid rgba(255,255,255,0.35); border-radius: 0.5rem;
@@ -89,13 +85,6 @@
       </div>
     </div>
     <p class="catalog-description">{{ _(game.description) }}</p>
-    <div class="catalog-foot">
-      <div class="flex flex-wrap gap-1.5">
-        <span class="catalog-tag">{{ _(game.tag) }}</span>
-        {% if arena %}<span class="catalog-tag">{{ _("Human + Bot") }}</span>{% endif %}
-      </div>
-      <span class="catalog-open">{{ _("Open game") }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
-    </div>
   </a>
   {% endfor %}
 </div>
