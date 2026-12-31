@@ -902,5 +902,8 @@
   "Use brickfield, waterfield and steelfield from the Tank Battle protocol.": "Use brickfield, waterfield and steelfield from the Tank Battle protocol.",
   "Custom maps are only available for new Snake or Tank Battle matches.": "Custom maps are only available for new Snake or Tank Battle matches.",
   "Edit description": "Edit description",
-  "Failed to update description.": "Failed to update description."
+  "Failed to update description.": "Failed to update description.",
+  "Just now": "Just now",
+  "{0}m ago": "{0}m ago",
+  "Yesterday {0}": "Yesterday {0}"
 }

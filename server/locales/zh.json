@@ -902,5 +902,8 @@
   "Use brickfield, waterfield and steelfield from the Tank Battle protocol.": "使用坦克大战协议中的 brickfield、waterfield 和 steelfield。",
   "Custom maps are only available for new Snake or Tank Battle matches.": "自定义地图仅适用于新建的贪吃蛇、迷你贪吃蛇或坦克大战对局。",
   "Edit description": "编辑描述",
-  "Failed to update description.": "更新描述失败。"
+  "Failed to update description.": "更新描述失败。",
+  "Just now": "刚刚",
+  "{0}m ago": "{0} 分钟前",
+  "Yesterday {0}": "昨天 {0}"
 }

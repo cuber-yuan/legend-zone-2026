@@ -66,11 +66,55 @@ window.MatchTable = (() => {
         'Tank Battle': 'tank'
     };
 
+    const GAME_ICON_PATHS = {
+        gomoku: '<path d="M5 9h22M5 16h22M5 23h22M9 5v22M16 5v22M23 5v22" opacity="0.4"/><circle cx="9" cy="9" r="3" fill="currentColor"/><circle cx="16" cy="16" r="3" fill="currentColor"/><circle cx="23" cy="16" r="3" fill="#fff"/><circle cx="23" cy="23" r="3" fill="currentColor"/>',
+        tictactoe: '<path d="M12 4v24M21 4v24M4 12h24M4 21h24M5 5l4 4M9 5L5 9M14 14l5 5M19 14l-5 5"/><circle cx="25" cy="7" r="2.5"/><circle cx="7" cy="25" r="2.5"/>',
+        connect4: '<rect x="4" y="5" width="24" height="21" rx="3"/><path d="M4 28h24"/><circle cx="10" cy="11" r="2"/><circle cx="16" cy="11" r="2"/><circle cx="22" cy="11" r="2"/><circle cx="10" cy="19" r="2" fill="currentColor"/><circle cx="16" cy="19" r="2" fill="currentColor"/><circle cx="22" cy="19" r="2"/>',
+        tank: '<rect x="6" y="9" width="20" height="18" rx="4"/><path d="M10 10v16M22 10v16M16 4v9"/><circle cx="16" cy="17" r="4"/><path d="M6 14h4M6 21h4M22 14h4M22 21h4"/>',
+        snake: '<path d="M8 25h11a5 5 0 0 0 0-10h-6a5 5 0 0 1 0-10h9" stroke-width="4"/><circle cx="25" cy="5" r="3" fill="currentColor"/><circle cx="26" cy="4" r="0.7" fill="white" stroke="none"/>',
+        msnake: '<path d="M8 25h11a5 5 0 0 0 0-10h-6a5 5 0 0 1 0-10h9" stroke-width="4"/><circle cx="25" cy="5" r="3" fill="currentColor"/><circle cx="26" cy="4" r="0.7" fill="white" stroke="none"/>'
+    };
+
+    function gameIconSvg(slug) {
+        const body = GAME_ICON_PATHS[slug];
+        if (!body) return '';
+        return `<svg class="lm-game-icon" data-game="${escapeAttr(slug)}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+    }
+
     function gameLabel(match) {
         const text = escapeHtml(I18n.t(match.game));
         const slug = match.slug || GAME_SLUGS[match.game];
-        if (!slug) return text;
-        return `<a href="${escapeAttr(I18n.url(`/${encodeURIComponent(slug)}`))}" class="lm-game-link">${text}</a>`;
+        const inner = `${gameIconSvg(slug)}<span>${text}</span>`;
+        if (!slug) return `<span class="lm-game-label">${inner}</span>`;
+        return `<a href="${escapeAttr(I18n.url(`/${encodeURIComponent(slug)}`))}" class="lm-game-link">${inner}</a>`;
+    }
+
+    function formatMatchTime(iso) {
+        const full = fmtLocal(iso);
+        if (!iso) return { label: full, title: '' };
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return { label: full, title: iso };
+        const now = new Date();
+        const diffMs = now.getTime() - d.getTime();
+        const pad = n => n < 10 ? '0' + n : n;
+        const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        if (diffMs >= 0 && diffMs < 60 * 1000) {
+            return { label: I18n.t("Just now"), title: full };
+        }
+        if (diffMs >= 0 && diffMs < 60 * 60 * 1000) {
+            return { label: I18n.t("{0}m ago", Math.floor(diffMs / 60000)), title: full };
+        }
+        const sameDay = (a, b) => a.getFullYear() === b.getFullYear()
+            && a.getMonth() === b.getMonth()
+            && a.getDate() === b.getDate();
+        if (sameDay(d, now)) {
+            return { label: hhmm, title: full };
+        }
+        const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        if (sameDay(d, yesterday)) {
+            return { label: I18n.t("Yesterday {0}", hhmm), title: full };
+        }
+        return { label: full, title: full };
     }
 
     function render(tbody, matches, emptyMessage = I18n.t("No matches yet."), {showRatingDelta = false, showStatus = false} = {}) {
@@ -108,17 +152,18 @@ window.MatchTable = (() => {
                     + '</a>';
             }
 
-            let date = fmtLocal(match.created_at);
+            const time = formatMatchTime(match.created_at);
             const states = {playing: I18n.t("In progress"), finished: I18n.t("Finished"), interrupted: I18n.t("Interrupted")};
             const state = match.display_status || match.status;
             const statusHtml = showStatus && state !== 'finished' ? `<span class="lm-status">${escapeHtml(states[state] || state)}</span>` : '';
+            const mobileTimeHtml = time.label ? `<div class="lm-time-mobile" title="${escapeAttr(time.title)}">${escapeHtml(time.label)}</div>` : '';
 
             tbody.innerHTML += `
                 <tr>
-                    <td>${showRatingDelta ? ratingChange(match.rating_delta) : gameLabel(match)}${statusHtml}</td>
+                    <td>${showRatingDelta ? ratingChange(match.rating_delta) : gameLabel(match)}${statusHtml}${mobileTimeHtml}</td>
                     <td>${playersStr}</td>
                     <td>${replayLink}</td>
-                    <td class="lm-time hidden sm:table-cell" title="${escapeHtml(match.created_at || '')}">${escapeHtml(date)}</td>
+                    <td class="lm-time hidden sm:table-cell" title="${escapeAttr(time.title)}">${escapeHtml(time.label)}</td>
                 </tr>
             `;
         });
