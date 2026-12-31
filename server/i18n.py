@@ -34,13 +34,41 @@ def is_page(path):
     )
 
 
-def page_url(path, locale):
-    if not path.startswith("/") or path.startswith("//"):
-        return path
-    bare, separator, query = path.partition("?")
-    if is_page(bare):
-        return f"/{locale}{bare}{separator}{query}"
+def page_url(path, locale=None):
     return path
+
+
+def _cookie_locale(headers):
+    cookie = SimpleCookie()
+    try:
+        cookie.load(headers.get(b"cookie", b"").decode("latin-1"))
+    except Exception:
+        return None
+    value = cookie[COOKIE].value if COOKIE in cookie else None
+    return value if value in LOCALES else None
+
+
+def _accept_locale(headers):
+    raw = headers.get(b"accept-language", b"").decode("latin-1")
+    for part in raw.split(","):
+        tag = part.split(";", 1)[0].strip().lower()
+        if tag.startswith("zh"):
+            return "zh"
+        if tag.startswith("en"):
+            return "en"
+    return "en"
+
+
+def _set_locale_cookie(cookie_header_name, locale, secure_cookie):
+    cookie = SimpleCookie()
+    cookie[COOKIE] = locale
+    cookie[COOKIE]["path"] = "/"
+    cookie[COOKIE]["max-age"] = 31536000
+    cookie[COOKIE]["samesite"] = "Lax"
+    cookie[COOKIE]["httponly"] = True
+    if secure_cookie:
+        cookie[COOKIE]["secure"] = True
+    return cookie.output(header="").strip().encode()
 
 
 class LocaleMiddleware:
@@ -53,59 +81,66 @@ class LocaleMiddleware:
             return await self.app(scope, receive, send)
         path = scope["path"]
         first, _, rest = path.lstrip("/").partition("/")
-        locale = first if first in LOCALES else None
-        if locale:
+        explicit = first if first in LOCALES else None
+        headers = dict(scope["headers"])
+        if explicit:
             bare = "/" + rest
             if bare.startswith(("/api/", "/static/")) or bare in ("/api", "/static"):
                 return await Response(status_code=404)(scope, receive, send)
+            raw_path = scope.get("raw_path", path.encode())
+            bare_raw = raw_path[len(explicit) + 1 :] or b"/"
+            if scope["method"] in ("GET", "HEAD") and is_page(bare):
+                query = scope.get("query_string", b"").decode("ascii")
+                target = bare_raw.decode("ascii") + ("?" + query if query else "")
+                return await RedirectResponse(
+                    target,
+                    status_code=302,
+                    headers={
+                        "Cache-Control": "no-store",
+                        "Set-Cookie": _set_locale_cookie(
+                            COOKIE, explicit, self.secure_cookie
+                        ).decode("latin-1"),
+                    },
+                )(scope, receive, send)
             scope = dict(scope)
             scope["path"] = bare
-            raw = scope.get("raw_path", path.encode())
-            scope["raw_path"] = raw[len(locale) + 1 :] or b"/"
-            scope["state"] = dict(scope.get("state", {}), locale=locale)
-        elif scope["method"] in ("GET", "HEAD") and is_page(path):
-            headers = dict(scope["headers"])
-            cookie = SimpleCookie()
-            try:
-                cookie.load(headers.get(b"cookie", b"").decode("latin-1"))
-            except Exception:
-                pass
-            preferred = cookie[COOKIE].value if COOKIE in cookie else "en"
-            locale = preferred if preferred in LOCALES else "en"
-            url = page_url(scope.get("raw_path", path.encode()).decode("ascii"), locale)
-            query = scope.get("query_string", b"").decode("ascii")
-            return await RedirectResponse(
-                url + ("?" + query if query else ""),
-                status_code=307,
-                headers={"Cache-Control": "no-store"},
-            )(scope, receive, send)
+            scope["raw_path"] = bare_raw
+            locale = explicit
+        else:
+            locale = _cookie_locale(headers) or _accept_locale(headers)
+        scope = dict(scope)
+        scope["state"] = dict(scope.get("state", {}), locale=locale)
 
         async def localized_send(message):
-            if message["type"] == "http.response.start" and locale:
-                headers = []
+            if message["type"] == "http.response.start":
+                resp_headers = []
                 html = False
+                vary_values = []
                 for name, value in message.get("headers", []):
-                    if name == b"location":
-                        value = page_url(value.decode("latin-1"), locale).encode(
-                            "latin-1"
-                        )
-                    if name == b"content-type" and b"text/html" in value:
+                    lower = name.lower()
+                    if lower == b"content-type" and b"text/html" in value:
                         html = True
-                    headers.append((name, value))
+                    if lower == b"vary":
+                        vary_values.extend(
+                            item.strip() for item in value.split(b",") if item.strip()
+                        )
+                        continue
+                    resp_headers.append((name, value))
                 if html:
-                    headers.append((b"content-language", locale.encode()))
-                    cookie = SimpleCookie()
-                    cookie[COOKIE] = locale
-                    cookie[COOKIE]["path"] = "/"
-                    cookie[COOKIE]["max-age"] = 31536000
-                    cookie[COOKIE]["samesite"] = "Lax"
-                    cookie[COOKIE]["httponly"] = True
-                    if self.secure_cookie:
-                        cookie[COOKIE]["secure"] = True
-                    headers.append(
-                        (b"set-cookie", cookie.output(header="").strip().encode())
-                    )
-                message = dict(message, headers=headers)
+                    resp_headers.append((b"content-language", locale.encode()))
+                    for item in (b"Cookie", b"Accept-Language"):
+                        if all(v.lower() != item.lower() for v in vary_values):
+                            vary_values.append(item)
+                    if explicit:
+                        resp_headers.append(
+                            (
+                                b"set-cookie",
+                                _set_locale_cookie(COOKIE, explicit, self.secure_cookie),
+                            )
+                        )
+                if vary_values:
+                    resp_headers.append((b"vary", b", ".join(vary_values)))
+                message = dict(message, headers=resp_headers)
             await send(message)
 
         await self.app(scope, receive, localized_send)

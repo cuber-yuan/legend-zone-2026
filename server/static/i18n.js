@@ -6,12 +6,7 @@
     return text.replace(/\{(\d+)\}/g, (match, index) => index < values.length ? String(values[index]) : match);
   }
   function url(value) {
-    if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return value;
-    if (/^\/(?:en|zh)(?:\/|$)/.test(value)) return value;
-    if (/^\/(?:api|static)(?:\/|$)/.test(value)) return value;
-    const path = value.split(/[?#]/, 1)[0];
-    if (!/^\/(?:|games|matches|rating|chat|login|register|profile|upload|admin|gomoku|tictactoe|connect4|snake|msnake|tank|yahtzee|injoker|catking|profile\/[^/]+|bot\/[^/]+(?:\/new-version)?|bots\/[^/]+\/new-version|match\/[^/]+)$/.test(path)) return value;
-    return '/' + locale + value;
+    return value;
   }
   window.I18n = Object.freeze({locale, t, url});
   document.addEventListener('click', event => {

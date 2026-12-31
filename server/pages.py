@@ -14,7 +14,7 @@ from .avatars import Avatars
 from .config import ROOT
 from .game_state import replay_frames
 from .games import GAMES, get_game
-from .i18n import catalog, page_url, translate
+from .i18n import catalog, translate
 from .matches import list_matches
 from .security import can_read_source, current_user, require_admin, require_user
 from .site_settings import SiteSettings
@@ -91,17 +91,18 @@ def render(request, template, endpoint="main.home", **context):
         if user
         else None,
     )
+    suffix = "?" + query if query else ""
     context.update(
         current_user=viewer,
-        url_for=lambda name, **values: page_url(url_for(name, **values), locale),
+        url_for=url_for,
         _=lambda key, *values: translate(messages, key, *values),
         locale=locale,
         translations=messages,
-        language_switch=page_url(path, alternate) + ("?" + query if query else ""),
-        language_alternates={
-            language: str(request.base_url).rstrip("/") + page_url(path, language)
-            for language in ("en", "zh")
+        canonical_url=str(request.base_url).rstrip("/") + path,
+        language_links={
+            language: f"/{language}{path}{suffix}" for language in ("en", "zh")
         },
+        language_switch=f"/{alternate}{path}{suffix}",
         request=SimpleNamespace(
             endpoint=endpoint, blueprint=endpoint.split(".")[0], path=request.url.path
         ),

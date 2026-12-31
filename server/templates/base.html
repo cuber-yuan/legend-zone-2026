@@ -7,9 +7,7 @@
     <title>{% block title %}{% endblock %} {{ _("- Legend Zone") }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
     <link rel="stylesheet" href="/static/app.css">
-    <link rel="alternate" hreflang="en" href="{{ language_alternates.en }}">
-    <link rel="alternate" hreflang="zh-Hans" href="{{ language_alternates.zh }}">
-    <link rel="canonical" href="{{ language_alternates[locale] }}">
+    <link rel="canonical" href="{{ canonical_url }}">
     <script id="i18n-messages" type="application/json">{{ translations | tojson }}</script>
     <script src="/static/i18n.js"></script>
     <script>window.PlatformUser = {{ current_user.public | tojson }};</script>
@@ -242,7 +240,7 @@
                     <div id="nav-settings-panel" class="nav-settings-panel" role="group" aria-labelledby="settings-language-label" hidden>
                         <p id="settings-language-label">{{ _('Language') }}</p>
                         {% for language, label in [('en', 'English'), ('zh', '简体中文')] %}
-                        <a data-language="{{ language }}" href="{{ language_switch if language != locale else language_alternates[language] }}" lang="{{ 'en' if language == 'en' else 'zh-CN' }}"{% if language == locale %} aria-current="true"{% endif %}>{{ label }}</a>
+                        <a data-language="{{ language }}" href="{{ language_links[language] }}" lang="{{ 'en' if language == 'en' else 'zh-CN' }}"{% if language == locale %} aria-current="true"{% endif %}>{{ label }}</a>
                         {% endfor %}
                     </div>
                 </li>
