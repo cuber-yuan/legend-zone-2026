@@ -29,6 +29,9 @@
   .lm-table tbody tr:nth-child(even) { background: #f8fafc; }
   .lm-table tbody tr:hover { background: #eff6ff; }
   /* The two chips sit side by side, spaced by the flex gap rather than a divider. */
+  .lm-game-link { color: inherit; text-decoration: none; border-radius: 0.25rem; }
+  .lm-game-link:hover { color: #1d4ed8; text-decoration: underline; }
+  .lm-game-link:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
   .lm-players { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; }
   .lm-watch {
     position: relative;

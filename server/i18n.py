@@ -48,17 +48,6 @@ def _cookie_locale(headers):
     return value if value in LOCALES else None
 
 
-def _accept_locale(headers):
-    raw = headers.get(b"accept-language", b"").decode("latin-1")
-    for part in raw.split(","):
-        tag = part.split(";", 1)[0].strip().lower()
-        if tag.startswith("zh"):
-            return "zh"
-        if tag.startswith("en"):
-            return "en"
-    return "en"
-
-
 def _set_locale_cookie(cookie_header_name, locale, secure_cookie):
     cookie = SimpleCookie()
     cookie[COOKIE] = locale
@@ -107,7 +96,7 @@ class LocaleMiddleware:
             scope["raw_path"] = bare_raw
             locale = explicit
         else:
-            locale = _cookie_locale(headers) or _accept_locale(headers)
+            locale = _cookie_locale(headers) or "en"
         scope = dict(scope)
         scope["state"] = dict(scope.get("state", {}), locale=locale)
 
@@ -128,9 +117,8 @@ class LocaleMiddleware:
                     resp_headers.append((name, value))
                 if html:
                     resp_headers.append((b"content-language", locale.encode()))
-                    for item in (b"Cookie", b"Accept-Language"):
-                        if all(v.lower() != item.lower() for v in vary_values):
-                            vary_values.append(item)
+                    if all(v.lower() != b"cookie" for v in vary_values):
+                        vary_values.append(b"Cookie")
                     if explicit:
                         resp_headers.append(
                             (

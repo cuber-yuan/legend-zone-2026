@@ -45,10 +45,15 @@
   .rank-1 { background: #fffbeb; border-color: #fde68a; color: #a16207; }
   .rank-2 { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
   .rank-3 { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+  .rating-bot-cell { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
   .rating-chip {
-    display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%; padding: 0.25rem 0.6rem;
+    display: inline-flex; align-items: center; gap: 0.35rem; flex: none; max-width: 100%; padding: 0.25rem 0.6rem;
     border-radius: 999px; font-size: 0.85rem; font-weight: 500; line-height: 1.4;
     transition: background 0.15s;
+  }
+  .rating-desc {
+    flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: #64748b; font-size: 0.8rem; line-height: 1.4;
   }
   .rating-owner { background: #f3e8ff; color: #6b21a8; }
   .rating-owner:hover { background: #e9d5ff; }
@@ -62,6 +67,7 @@
     .rating-rank-column { width: 3rem; }
     .rating-score-column { width: 5.25rem; }
     .rating-owner-column { display: none; }
+    .rating-desc { display: none; }
     .rating-mobile-owner { display: block; margin-top: 0.4rem; }
     .rating-mobile-owner .rating-chip { padding: 0.15rem 0.5rem; font-size: 0.7rem; }
     .rating-chip { font-size: 0.8rem; }
@@ -120,12 +126,17 @@
         <tr>
           <td><span class="rank-mark{% if loop.index <= 3 %} rank-{{ loop.index }}{% endif %}">{{ loop.index }}</span></td>
           <td>
-            <a href="{{ url_for('main.bot_detail', bot_id=bot.id) }}" class="rating-chip bot-rating-label"
-               data-bot-rating="{{ bot.rating if bot.rating is not none else '' }}"
-               title="{{ _('Current rating: {0}', '%.2f'|format(bot.rating)) if bot.rating is not none else _('Rating unavailable') }}">
-              {{ bot_icon() }}<span class="rating-name">{{ bot.name }}</span>
-              {% if bot.version %}<span class="rating-version">{{ _("v") }}{{ bot.version }}</span>{% endif %}
-            </a>
+            <div class="rating-bot-cell">
+              <a href="{{ url_for('main.bot_detail', bot_id=bot.id) }}" class="rating-chip bot-rating-label"
+                 data-bot-rating="{{ bot.rating if bot.rating is not none else '' }}"
+                 title="{{ _('Current rating: {0}', '%.2f'|format(bot.rating)) if bot.rating is not none else _('Rating unavailable') }}">
+                {{ bot_icon() }}<span class="rating-name">{{ bot.name }}</span>
+                {% if bot.version %}<span class="rating-version">{{ _("v") }}{{ bot.version }}</span>{% endif %}
+              </a>
+              {% if bot.bot_description %}
+                <span class="rating-desc" title="{{ bot.bot_description }}">{{ bot.bot_description }}</span>
+              {% endif %}
+            </div>
             <div class="rating-mobile-owner">{{ owner_link(bot.owner) }}</div>
           </td>
           <td class="rating-score">{% if bot.rating is not none %}{{ '%.2f'|format(bot.rating) }}{% else %}&mdash;{% endif %}</td>
@@ -149,5 +160,22 @@
   {% endif %}
 </div>
 <script src="{{ url_for('static', filename='bot-rating.js') }}"></script>
-<script>BotRating.apply(document);</script>
+<script>
+  BotRating.apply(document);
+  (function () {
+    const MIN_DESC_WIDTH = 80;
+    function updateDescriptions() {
+      document.querySelectorAll('.rating-bot-cell').forEach(cell => {
+        const desc = cell.querySelector('.rating-desc');
+        if (!desc) return;
+        const chip = cell.querySelector('.rating-chip');
+        const gap = parseFloat(getComputedStyle(cell).columnGap) || 0;
+        const available = cell.clientWidth - (chip ? chip.offsetWidth : 0) - gap;
+        desc.style.display = available >= MIN_DESC_WIDTH ? '' : 'none';
+      });
+    }
+    window.addEventListener('resize', updateDescriptions);
+    updateDescriptions();
+  })();
+</script>
 {% endblock %}

@@ -143,6 +143,36 @@ def visibility(
     return {"ok": True, "is_private": body.is_private}
 
 
+class DescriptionUpdate(BaseModel):
+    description: str
+
+
+@router.post("/{bot_id}/description")
+def update_description(
+    bot_id: str,
+    body: DescriptionUpdate,
+    request: Request,
+    user=Depends(require_user),
+):
+    description = body.description.strip()
+    if len(description) < 4 or len(body.description) > 4000:
+        raise HTTPException(400, "Description must contain 4–4000 characters.")
+    db = request.app.state.db
+    bots.owned(db, bot_id, user)
+    with db.connect(write=True) as conn:
+        first = conn.execute(
+            "SELECT id FROM bot_versions WHERE bot_id=? ORDER BY version_number ASC LIMIT 1",
+            (bot_id,),
+        ).fetchone()
+        if not first:
+            raise HTTPException(404, "Bot version not found.")
+        conn.execute(
+            "UPDATE bot_versions SET description=? WHERE id=?",
+            (description, first["id"]),
+        )
+    return {"ok": True, "description": description}
+
+
 class Deletion(BaseModel):
     confirm: str
 

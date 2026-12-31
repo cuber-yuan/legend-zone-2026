@@ -44,6 +44,7 @@ PATHS = {
     "upload.upload_bot": "/upload-bot",
     "upload.download_bot": "/api/bots/{bot_id}/download",
     "upload.set_visibility": "/api/bots/{bot_id}/visibility",
+    "upload.set_description": "/api/bots/{bot_id}/description",
     "admin.test_page": "/admin",
     "admin.database_tables": "/admin/database/tables",
     "admin.database_table": "/admin/database/table",
@@ -409,9 +410,25 @@ def match_page(match_id: str, request: Request):
     value = dict(row)
     for key, default in (("players", {}), ("move_history", []), ("displays", [])):
         value[key] = parse_json(value[key], default)
+    player_rows = request.app.state.db.all(
+        "SELECT seat, player_type, bot_id FROM match_players WHERE match_id=? ORDER BY seat",
+        (match_id,),
+    )
+    player_bot_ids = {
+        r["seat"]: r["bot_id"]
+        for r in player_rows
+        if r["player_type"] == "bot" and r["bot_id"]
+    }
     template = "snake.html" if game.kind == "snake" else game.slug + ".html"
     return render(
-        request, template, "main.match_view", match_id=match_id, match=value, bots=[], create_match_game=game.public()
+        request,
+        template,
+        "main.match_view",
+        match_id=match_id,
+        match=value,
+        player_bot_ids=player_bot_ids,
+        bots=[],
+        create_match_game=game.public(),
     )
 
 

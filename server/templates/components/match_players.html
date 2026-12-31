@@ -9,10 +9,18 @@
       {% set player = players[loop.index0] %}
     {% endif %}
     {% set name = player if player is string and player else player.name if player and player.name else 'Player ' ~ loop.index %}
+    {% set bot_id = player_bot_ids.get(loop.index) if player_bot_ids is defined and player_bot_ids else (player.bot_id if player is mapping and player.get('bot_id') else none) %}
+    {% if bot_id %}
+    <a class="match-player match-player-link" data-player-slot="{{ loop.index }}" href="{{ url_for('main.bot_detail', bot_id=bot_id) }}" title="{{ _('View bot') }} — {{ name }}">
+      <span class="match-player-marker marker-{{ side.marker }}" role="img" aria-label="{{ _(side.label) }}">{% if side.marker in ['x', 'o'] %}{{ _(side.label) }}{% endif %}</span>
+      <span class="match-player-name">{{ name }}</span>
+    </a>
+    {% else %}
     <div class="match-player" data-player-slot="{{ loop.index }}">
       <span class="match-player-marker marker-{{ side.marker }}" role="img" aria-label="{{ _(side.label) }}">{% if side.marker in ['x', 'o'] %}{{ _(side.label) }}{% endif %}</span>
       <span class="match-player-name">{{ name }}</span>
     </div>
+    {% endif %}
   {% endfor %}
 </div>
 {% endif %}

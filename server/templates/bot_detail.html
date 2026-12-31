@@ -20,6 +20,18 @@
   .bot-action:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
   .bot-action svg { width: 18px; height: 18px; }
   .bot-action-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bot-desc-form { margin-top: 1rem; }
+  .bot-desc-form[hidden] { display: none; }
+  .bot-desc-textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: .375rem; padding: .5rem .75rem; color: #374151; font-size: .875rem; line-height: 1.5; resize: vertical; }
+  .bot-desc-textarea:focus { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: #3b82f6; }
+  .bot-desc-error { margin-top: .375rem; color: #dc2626; font-size: .875rem; }
+  .bot-desc-error[hidden] { display: none; }
+  .bot-desc-controls { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
+  .bot-desc-btn { padding: .375rem .875rem; border-radius: .375rem; font-size: .875rem; font-weight: 500; border: 1px solid #cbd5e1; background: #fff; color: #374151; cursor: pointer; }
+  .bot-desc-btn:hover { background: #f8fafc; }
+  .bot-desc-btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .bot-desc-btn-primary:hover { background: #1d4ed8; }
+  .bot-desc-btn:disabled { opacity: .6; cursor: not-allowed; }
 </style>
 <div class="max-w-screen-lg mx-auto">
 
@@ -55,7 +67,18 @@
     </div>
 
     {% if bot.bot_description %}
-      <p class="mt-4 text-gray-700 whitespace-pre-wrap break-words">{{ bot.bot_description }}</p>
+      <p id="bot-description-text" class="mt-4 text-gray-700 whitespace-pre-wrap break-words">{{ bot.bot_description }}</p>
+    {% endif %}
+    {% if bot.is_owner %}
+      <form id="edit-description-form" class="bot-desc-form" hidden>
+        <textarea id="edit-description-input" class="bot-desc-textarea" rows="3" maxlength="4000"
+                  placeholder="{{ _('Enter bot description') }}" aria-label="{{ _('Description') }}" required>{{ bot.bot_description or '' }}</textarea>
+        <p id="edit-description-error" class="bot-desc-error" role="alert" hidden></p>
+        <div class="bot-desc-controls">
+          <button type="button" id="edit-description-cancel" class="bot-desc-btn">{{ _('Cancel') }}</button>
+          <button type="submit" id="edit-description-save" class="bot-desc-btn bot-desc-btn-primary">{{ _('Save') }}</button>
+        </div>
+      </form>
     {% endif %}
 
       <div class="bot-actions">
@@ -64,6 +87,9 @@
            class="bot-action bot-action-new" title="{{ _('New Version') }}" aria-label="{{ _('New Version') }}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </a>
+        <button id="edit-description-btn" type="button" class="bot-action" title="{{ _('Edit description') }}" aria-label="{{ _('Edit description') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </button>
         {% endif %}
         <button id="copy-bot-id" type="button" class="bot-action" data-copy-bot-id data-bot-id="{{ bot.id }}" title="{{ _('Copy Bot ID') }}" aria-label="{{ _('Copy Bot ID') }}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="copy-bot-id-symbol" data-copy-symbol d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>
@@ -263,6 +289,67 @@
       } catch (err) {
         alert('Failed to update visibility: ' + err.message);
         btn.disabled = false;
+      }
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const editBtn = document.getElementById('edit-description-btn');
+    const form = document.getElementById('edit-description-form');
+    const input = document.getElementById('edit-description-input');
+    const text = document.getElementById('bot-description-text');
+    const cancelBtn = document.getElementById('edit-description-cancel');
+    const saveBtn = document.getElementById('edit-description-save');
+    const errorEl = document.getElementById('edit-description-error');
+    if (!editBtn || !form || !input) return;
+
+    const initialValue = input.value;
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.hidden = !message;
+    }
+    function setEditing(editing) {
+      form.hidden = !editing;
+      if (text) text.hidden = editing;
+      editBtn.hidden = editing;
+      showError('');
+      if (editing) {
+        input.value = initialValue;
+        input.focus();
+      }
+    }
+
+    editBtn.addEventListener('click', () => setEditing(true));
+    cancelBtn.addEventListener('click', () => setEditing(false));
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const raw = input.value;
+      const trimmed = raw.trim();
+      if (trimmed.length < 4 || raw.length > 4000) {
+        showError(I18n.t("Description must contain 4–4000 characters."));
+        return;
+      }
+      saveBtn.disabled = true;
+      cancelBtn.disabled = true;
+      showError('');
+      try {
+        const resp = await platformFetch('{{ url_for("upload.set_description", bot_id=bot.id) }}', {
+          method: 'POST',
+          headers: { 'Content-Type': "application/json" },
+          body: JSON.stringify({ description: raw })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          showError(data.message || data.detail || I18n.t("Failed to update description."));
+          saveBtn.disabled = false;
+          cancelBtn.disabled = false;
+          return;
+        }
+        window.location.reload();
+      } catch (err) {
+        showError(I18n.t("Failed to update description."));
+        saveBtn.disabled = false;
+        cancelBtn.disabled = false;
       }
     });
   });

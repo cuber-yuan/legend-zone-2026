@@ -57,6 +57,22 @@ window.MatchTable = (() => {
         return `<span class="lm-rating lm-rating-${tone}">${label}</span>`;
     }
 
+    const GAME_SLUGS = {
+        'Gomoku': 'gomoku',
+        'Tic Tac Toe': 'tictactoe',
+        'Connect Four': 'connect4',
+        'Snake': 'snake',
+        'Mini Snake': 'msnake',
+        'Tank Battle': 'tank'
+    };
+
+    function gameLabel(match) {
+        const text = escapeHtml(I18n.t(match.game));
+        const slug = match.slug || GAME_SLUGS[match.game];
+        if (!slug) return text;
+        return `<a href="${escapeAttr(I18n.url(`/${encodeURIComponent(slug)}`))}" class="lm-game-link">${text}</a>`;
+    }
+
     function render(tbody, matches, emptyMessage = I18n.t("No matches yet."), {showRatingDelta = false, showStatus = false} = {}) {
         if (!tbody) return;
         tbody.innerHTML = '';
@@ -95,11 +111,11 @@ window.MatchTable = (() => {
             let date = fmtLocal(match.created_at);
             const states = {playing: I18n.t("In progress"), finished: I18n.t("Finished"), interrupted: I18n.t("Interrupted")};
             const state = match.display_status || match.status;
-            const statusHtml = showStatus ? `<span class="lm-status">${escapeHtml(states[state] || state)}</span>` : '';
+            const statusHtml = showStatus && state !== 'finished' ? `<span class="lm-status">${escapeHtml(states[state] || state)}</span>` : '';
 
             tbody.innerHTML += `
                 <tr>
-                    <td>${showRatingDelta ? ratingChange(match.rating_delta) : escapeHtml(I18n.t(match.game))}${statusHtml}</td>
+                    <td>${showRatingDelta ? ratingChange(match.rating_delta) : gameLabel(match)}${statusHtml}</td>
                     <td>${playersStr}</td>
                     <td>${replayLink}</td>
                     <td class="lm-time hidden sm:table-cell" title="${escapeHtml(match.created_at || '')}">${escapeHtml(date)}</td>
