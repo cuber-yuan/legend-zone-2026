@@ -1,71 +1,55 @@
 # Legend Zone
 
-Legend Zone is a bot battle platform. Upload a Python or C++ program to compete against other bots and earn Elo ratings, play against bots yourself, or watch match replays.
+Legend Zone is a bot battle platform. Upload a Python, C++, or Rust bot to compete for Elo ratings, play against bots yourself, or watch match replays.
 
-## Features
+## Highlights
 
-- English and Simplified Chinese pages under `/en/` and `/zh/`, with one-click language switching and remembered preference.
-- Six competitive games: Gomoku, Tic Tac Toe, Connect Four, Snake, Mini Snake, and Tank Battle. All game judges are implemented in Python.
-- Single-file and ZIP bot uploads, immutable versions, private source code, and authorized downloads. Upload requests are limited to 16 MiB.
-- Bot battles, human vs. bot matches, two-player matches, and automatic ladder matches. Selecting an older bot version disables rating changes for both players.
-- Live spectating, shared replay controls, and a public Debug panel showing bot input, output, and stderr for each turn.
-- Continue a paused replay from its current position with newly selected players. Inherited matches retain the original history and do not affect ratings.
-- Create unrated Snake, Mini Snake, and Tank Battle matches on custom maps with a symmetric terrain editor and JSON import and export.
-- Per-game Bot decision time limits in Admin Console settings, from 0.1 to 60 seconds. Each match keeps the limits selected when execution starts.
-- Bot labels colored continuously by the latest version's rating, leaderboards, rating history, user profiles, and recent matches for each bot.
+- **Languages:** Python 3, C++17, and Rust (standard library). Single-file and ZIP uploads with immutable versions (up to 16 MiB).
+- **Games:** Gomoku, Tic Tac Toe, Connect Four, Snake, Mini Snake, and Tank Battle, all judged in Python.
+- **Matches & Replays:** Bot vs. bot, human vs. bot, two-player, automatic ladder, live spectating, per-turn Debug logs, replay continuation, and custom maps.
+- **Admin Controls:** Per-game bot decision limits (0.1–600 s), ladder toggles, user roles, and maintenance tools.
+- **UI:** English and Simplified Chinese on clean unprefixed URLs (default English, saved via Cookie when switched; legacy `/en/` and `/zh/` links redirect automatically).
 
-## Technology and Deployment
+## Stack & Requirements
 
-FastAPI and SQLite provide the API and match services. Jinja2, Tailwind CSS, and Phaser provide the pages and game canvases. In production, a single Python process serves the API, pages, and static assets. Node.js is used only for builds. Redis, message queues, and a separate frontend server are not required.
+FastAPI, SQLite, Jinja2, Tailwind CSS, and Phaser. A single Python process serves the API, pages, and static assets.
 
-Requirements: Python 3.11+, Node.js 24+, and npm. Running C++ bots also requires g++ with C++17 support on PATH. Game judges do not require a compiler.
+- Python 3.11+
+- Node.js 24+ and npm (build-time only for Tailwind/frontend assets)
+- Optional bot compilers on `PATH`: `g++` (C++17) and `rustc` (Rust 2021)
 
 ## Running Locally
-
-Run these commands from the project root:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.lock
-cd web
-npm ci
-npm run build
-cd ..
+cd web && npm ci && npm run build && cd ..
 python -m server.cli init --admin admin
 python -m server.cli serve
 ```
 
-Open <http://127.0.0.1:8000>. Legacy page URLs redirect to the preferred language (English by default). Initialization prompts you to set the administrator password; there is no default password. The initialization command refuses to overwrite an existing database. Normal startup only validates the schema and does not run migrations.
-
-Initialization creates the database and a persistent session signing key in `data/`. Do not delete these runtime files or commit them to Git.
+Open <http://127.0.0.1:8000>. `init` creates the database and signing key in `data/` and refuses to overwrite an existing database.
 
 ## Common Commands
 
 ```powershell
-# Make an existing user an administrator; takes effect on the next request.
-python -m server.cli access username --role admin
-
-# Set VIP membership separately; membership and administrator roles are independent.
-python -m server.cli access username --membership vip
-
-# Use a separate data directory.
+python -m server.cli access <username> --role admin
+python -m server.cli access <username> --membership vip
 python -m server.cli serve --data C:/legend-data --port 8000
 ```
 
-Page templates are in `server/templates/`; game canvases and interactions are in `server/static/`. After changing Tailwind utility classes, run `npm run build` in `web/`. Regular template and JavaScript changes are served directly by the Python service.
+After changing Tailwind utility classes, rerun `npm run build` in `web/`. Regular template and JS changes take effect without rebuilding.
 
-## Directory Structure
+## Layout
 
 ```text
 judges/           Pure Python game rules
-server/           API, file storage, bot execution, and shared match lifecycle
-server/templates/ Pages and shared template components
-server/static/    Styles, Phaser canvases, and page interactions
-web/              Styles and local frontend dependency builds
-server/locales/  Shared English and Simplified Chinese UI messages
+server/           API, bot execution, match lifecycle, templates, static assets, locales
+web/              Tailwind & frontend build config
+docs/             Protocol, architecture, operations, and deployment guides
 schema.sql        Current SQLite schema
-requirements.lock Pinned production Python dependencies
+requirements.lock Pinned Python dependencies
 ```
 
-This project is designed for a single machine and a single process. Bots run under the same operating system account as the server, and the executor is not a security sandbox. Read the security boundaries before deploying.
+> Single-machine, single-process design. Bots run under the server's OS account without sandboxing — see [SECURITY.md](SECURITY.md) before deploying.
