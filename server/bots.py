@@ -14,7 +14,9 @@ from .games import get_game
 
 ENTRIES = {"python3": ("__main__.py", "main.py"), "cpp": ("main.cpp", "main.cc")}
 LATEST = """SELECT b.id,b.user_id,b.bot_name,b.game,b.language,b.is_private,b.created_at,
- u.username AS owner,v.id AS version_id,v.version_number,v.description,COALESCE(v.rating,1500) AS rating
+ u.username AS owner,v.id AS version_id,v.version_number,v.description,
+ (SELECT v1.description FROM bot_versions v1 WHERE v1.bot_id=b.id ORDER BY v1.version_number ASC LIMIT 1) AS bot_description,
+ COALESCE(v.rating,1500) AS rating
  FROM bots b JOIN users u ON u.id=b.user_id JOIN bot_versions v ON v.bot_id=b.id
  WHERE v.version_number=(SELECT MAX(version_number) FROM bot_versions WHERE bot_id=b.id)"""
 

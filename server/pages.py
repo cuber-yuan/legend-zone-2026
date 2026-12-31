@@ -185,7 +185,7 @@ def profile(username: str, request: Request):
                 "name": bot["bot_name"],
                 "latest_version": bot["version_number"],
                 "latest_rating": bot["rating"],
-                "latest_description": bot["description"],
+                "latest_description": bot["bot_description"],
                 "versions": count,
             }
         )
