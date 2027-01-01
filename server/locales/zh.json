@@ -387,7 +387,7 @@
   "generates a map with 10–13 rows and 11–17 columns, with an odd sum of height and width and centrally symmetric obstacles. Read the actual dimensions from the input.": "生成 10–13 行、11–17 列的地图，行列数之和为奇数，障碍中心对称。请从输入读取实际尺寸。",
   "There is no food. Snakes grow every turn for turns 1–25, then on turns 28, 31, 34, and so on. On other turns, both tails are removed before moves are checked, so a vacated tail cell can be entered.": "没有食物。第 1–25 回合每回合生长，此后在第 28、31、34 等回合生长。其他回合会先移除双方尾部再检查移动，因此可以进入刚腾出的尾格。",
   "Moving outside the map, into an obstacle, or into either snake's remaining body kills the snake. If both heads enter the same cell, both snakes die.": "移出地图、撞上障碍或任一条蛇尚未移除的身体会死亡。若双方蛇头进入同一格，则同时死亡。",
-  "If one snake dies, the survivor wins. If both die on the same turn, the game is a draw. The platform ends surviving matches at 200 turns as a draw.": "一条蛇死亡时另一方获胜；同回合同时死亡为平局。双方存活至 200 回合时，平台判为平局。",
+  "If one snake dies, the survivor wins. If both die on the same turn, the game is a draw. The platform ends surviving matches at 256 turns as a draw.": "一条蛇死亡时另一方获胜；同回合同时死亡为平局。双方存活至 256 回合时，平台判为平局。",
   "Invalid direction values or malformed responses forfeit the game. Leaving while the Human seat is waiting also forfeits.": "方向值无效或响应格式错误会被判负。等待玩家操作时离开对局也会被判负。",
   "Sign in and create a Tank Battle match from Game Tables on": "登录后，从",
   ", setting one or both seats to Human, then start the match.": "的游戏桌台创建坦克大战对局，将一方或双方设为玩家，然后开始。",
